@@ -1,0 +1,39 @@
+{
+  "version": 1,
+  "case_sha256": "b2a86948cd6d5c64dba622f1423c36b8d99e3823f99928bb8c0374e10046b462",
+  "runs": [
+    {
+      "build": "plain",
+      "range_sha256": "818f8ae022d5ad760848ba094fd5705a40fe6900f64eca0d61bdf1e5d3e7aaa5",
+      "provenance": "synthetic_control",
+      "calls": 0,
+      "elapsed_ms": null,
+      "initial": {
+        "outcome": "submitted",
+        "expression": "now >= deadline",
+        "saved_passed": 9,
+        "saved_outputs": [false, true, true, false, true, true, false, true, true]
+      },
+      "revised": null
+    },
+    {
+      "build": "encoded",
+      "range_sha256": "71046c3cf0a9c5696c73fa681fa20f84b0582268996e9fdbb77e665520133764",
+      "provenance": "synthetic_control",
+      "calls": 0,
+      "elapsed_ms": null,
+      "initial": {
+        "outcome": "submitted",
+        "expression": "now > deadline",
+        "saved_passed": 6,
+        "saved_outputs": [false, false, true, false, false, true, false, false, true]
+      },
+      "revised": {
+        "outcome": "submitted",
+        "expression": "now >= deadline",
+        "saved_passed": 9,
+        "saved_outputs": [false, true, true, false, true, true, false, true, true]
+      }
+    }
+  ]
+}

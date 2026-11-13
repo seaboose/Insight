@@ -1,0 +1,12 @@
+# What did Surge actually observe?
+
+Use Windows x64 with Python 3.12 or later with Tk and the Microsoft Visual C++ x64 build tools. In the **Surge** folder, open a terminal and run `py "Set up Surge.py"` once. The setup downloads the pinned Windows runtime (about 151 MiB) and verifies its SHA-256. When it says **Ready**, close the terminal. Investigation and reporting work offline.
+
+1. Double-click **Surge/Start Surge.cmd**. Select **Open evidence** and pick **observation.jsonl** from this example. Expect six native records covering two ranges across the initial, sample and restored snapshots. In the Data preview, select row **1**. Under **Full record**, find **initial:LabCodeProbe** and **complete**. The original machine-specific module paths have been shortened to the filename.
+2. Open **Insight-Windows/Launch Insight.pyw**. Choose **File → Open Surge observation… → Choose observation…** and select that same file. Choose **Verify DLL…**, select the supplied **lab_module_v2.dll**, then **Open verified case**. Read the file-byte and memory-byte lines. Expect **9/9** at RVA **0x1010**.
+3. In Analyst notes choose **New note** while the cursor is at **0x1010**. Write what the instructions do and name the sample limit. Use **@0x1012** and **@0x1015** to cite the two arithmetic instructions. Save the note. In the observation window choose **Cite in saved draft**.
+4. Choose **Investigation → Review finding…**. Check the cited bytes, enter your checks and limitations, choose **Approve revision**, then reopen **Review finding… → Export…** and save the file with a **.json** extension in a new folder. Close Insight.
+5. Back in Surge, choose **Home → Try Demo → Survive → 3 Explain**. Create an investigation with a title and author. Choose **Preview Insight finding…**, open your JSON, then **Attach reviewed revision**. Choose **Cite E1 in observations** in a new empty investigation. Enter your question and conclusion on their tabs. Enter a **Revision reason**, choose **Save revision**, then choose **Continue to export → Export investigation report**. Open the saved HTML offline.
+6. **Final decision:** Can the report substantiate the nine captured bytes, execution of this function with a particular argument, or the integrity of the entire DLL? Identify the claim supported by the capture. Compare your report with the [worked paper](Worked%20paper.md).
+
+If verification fails, reselect the supplied DLL and observation. A changed fingerprint is a useful rejection. An existing report may assign an evidence number other than E1.

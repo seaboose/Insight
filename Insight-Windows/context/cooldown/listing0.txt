@@ -1,0 +1,82 @@
+
+Dump of file cooldown0.obj
+
+File Type: COFF OBJECT
+
+main:
+  0000000000000000: 40 53              push        rbx
+  0000000000000002: 48 83 EC 60        sub         rsp,60h
+  0000000000000006: 66 0F 6F 05 00 00  movdqa      xmm0,xmmword ptr [__xmm@40200000000000003ff0000000000000]
+                    00 00
+  000000000000000E: 48 8D 5C 24 20     lea         rbx,[rsp+20h]
+  0000000000000013: 0F 11 44 24 20     movups      xmmword ptr [rsp+20h],xmm0
+  0000000000000018: F2 0F 10 05 00 00  movsd       xmm0,mmword ptr [__real@4050000000000000]
+                    00 00
+  0000000000000020: 0F 29 74 24 50     movaps      xmmword ptr [rsp+50h],xmm6
+  0000000000000025: 0F 29 7C 24 40     movaps      xmmword ptr [rsp+40h],xmm7
+  000000000000002A: F2 0F 10 3D 00 00  movsd       xmm7,mmword ptr [__real@3fd0000000000000]
+                    00 00
+  0000000000000032: F2 0F 11 44 24 30  movsd       mmword ptr [rsp+30h],xmm0
+  0000000000000038: 0F 1F 84 00 00 00  nop         dword ptr [rax+rax]
+                    00 00
+  0000000000000040: F2 0F 10 33        movsd       xmm6,mmword ptr [rbx]
+  0000000000000044: 0F 28 C6           movaps      xmm0,xmm6
+  0000000000000047: 0F 28 CE           movaps      xmm1,xmm6
+  000000000000004A: F2 0F 5C C7        subsd       xmm0,xmm7
+  000000000000004E: E8 00 00 00 00     call        ready
+  0000000000000053: 84 C0              test        al,al
+  0000000000000055: 75 6C              jne         00000000000000C3
+  0000000000000057: 0F 28 CE           movaps      xmm1,xmm6
+  000000000000005A: 0F 28 C6           movaps      xmm0,xmm6
+  000000000000005D: E8 00 00 00 00     call        ready
+  0000000000000062: 84 C0              test        al,al
+  0000000000000064: 74 48              je          00000000000000AE
+  0000000000000066: 0F 28 C6           movaps      xmm0,xmm6
+  0000000000000069: 0F 28 CE           movaps      xmm1,xmm6
+  000000000000006C: F2 0F 58 C7        addsd       xmm0,xmm7
+  0000000000000070: E8 00 00 00 00     call        ready
+  0000000000000075: 84 C0              test        al,al
+  0000000000000077: 74 20              je          0000000000000099
+  0000000000000079: 48 83 C3 08        add         rbx,8
+  000000000000007D: 48 8D 44 24 38     lea         rax,[rsp+38h]
+  0000000000000082: 48 3B D8           cmp         rbx,rax
+  0000000000000085: 75 B9              jne         0000000000000040
+  0000000000000087: 33 C0              xor         eax,eax
+  0000000000000089: 0F 28 74 24 50     movaps      xmm6,xmmword ptr [rsp+50h]
+  000000000000008E: 0F 28 7C 24 40     movaps      xmm7,xmmword ptr [rsp+40h]
+  0000000000000093: 48 83 C4 60        add         rsp,60h
+  0000000000000097: 5B                 pop         rbx
+  0000000000000098: C3                 ret
+  0000000000000099: B8 03 00 00 00     mov         eax,3
+  000000000000009E: 0F 28 74 24 50     movaps      xmm6,xmmword ptr [rsp+50h]
+  00000000000000A3: 0F 28 7C 24 40     movaps      xmm7,xmmword ptr [rsp+40h]
+  00000000000000A8: 48 83 C4 60        add         rsp,60h
+  00000000000000AC: 5B                 pop         rbx
+  00000000000000AD: C3                 ret
+  00000000000000AE: B8 02 00 00 00     mov         eax,2
+  00000000000000B3: 0F 28 74 24 50     movaps      xmm6,xmmword ptr [rsp+50h]
+  00000000000000B8: 0F 28 7C 24 40     movaps      xmm7,xmmword ptr [rsp+40h]
+  00000000000000BD: 48 83 C4 60        add         rsp,60h
+  00000000000000C1: 5B                 pop         rbx
+  00000000000000C2: C3                 ret
+  00000000000000C3: 0F 28 74 24 50     movaps      xmm6,xmmword ptr [rsp+50h]
+  00000000000000C8: B8 01 00 00 00     mov         eax,1
+  00000000000000CD: 0F 28 7C 24 40     movaps      xmm7,xmmword ptr [rsp+40h]
+  00000000000000D2: 48 83 C4 60        add         rsp,60h
+  00000000000000D6: 5B                 pop         rbx
+  00000000000000D7: C3                 ret
+
+ready:
+  0000000000000000: 66 0F 2F C8        comisd      xmm1,xmm0
+  0000000000000004: 0F 96 C0           setbe       al
+  0000000000000007: C3                 ret
+
+  Summary
+
+          50 .chks64
+          60 .debug$S
+          2F .drectve
+           C .pdata
+          20 .rdata
+          E0 .text$mn
+          10 .xdata

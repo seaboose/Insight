@@ -1,0 +1,2 @@
+# Preserve the exact release bytes, including hash-bound evidence and policies.
+* -text
