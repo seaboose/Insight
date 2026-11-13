@@ -10,3 +10,7 @@ Insight is a native Windows x64 workbench for read-only binary investigation. On
 For the second guide, the included setup program installs the pinned Windows x64 Electron runtime from its official release and verifies the download. Both guides use recorded evidence. The optional Surge live collector is unsigned and may be blocked by Windows Application Control.
 
 Use a new report and export folder for each run. Notes, revisions and findings are separate from the source binaries.
+
+## License
+
+Insight is copyright Sebastian Marquez and available under the [MIT License](LICENSE). Bundled components retain their own licenses. See the [third-party notices](Surge/THIRD-PARTY-NOTICES.txt).
