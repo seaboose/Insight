@@ -1,0 +1,12 @@
+{
+  "schema": "byte-observation",
+  "version": 1,
+  "producer": "counter-lab",
+  "id": "display-1",
+  "revision": 2,
+  "sha256": "cee771974360cbd5dd7a1b5a238a78ed60b5dd542c614a9f01e499df95f5d49e",
+  "size": 11,
+  "offset": 8,
+  "reference": "3037",
+  "observed": "3038"
+}

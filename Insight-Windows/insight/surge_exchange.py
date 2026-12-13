@@ -76,7 +76,7 @@ def _check(cancel):
         raise ValueError("Surge import cancelled. The previous investigation is still open.")
 
 
-def read_observations(path, cancel=None):
+def read_observations(path, cancel=None, *, expected_module_size=None):
     _check(cancel)
     raw = read_local(path, MAX_INPUT)
     def reject_number(_):
@@ -102,6 +102,9 @@ def read_observations(path, cancel=None):
         result = []
         for row in rows:
             _check(cancel)
+            if expected_module_size is not None and isinstance(row, dict) and "module_size" in row:
+                if type(row["module_size"]) is not int or row["module_size"] != expected_module_size:
+                    raise ValueError("The capture's module size differs from the selected file.")
             result.append(_observation(row))
         return tuple(result)
     except (UnicodeError, RecursionError, json.JSONDecodeError) as error:
