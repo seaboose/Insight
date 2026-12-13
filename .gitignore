@@ -3,5 +3,3 @@ __pycache__/
 node_modules/
 *.sqlite3*
 .venv/
-/Surge/runtime/
-/Surge/electron-v*-win32-x64.zip
