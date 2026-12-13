@@ -1,21 +1,26 @@
 # Insight
 
-Insight is a native Windows x64 workbench for read-only binary investigation. On Windows with Python 3.12 or later and Tk, open **Insight-Windows/Launch Insight.pyw**. The bundled cooldown example works with its retained listings. Opening an independent DLL requires the MSVC x64 build tools. See the [Windows setup instructions](Insight-Windows/README.md) for optional Ghidra decompilation.
+I started with a question about cooldowns. If I try an ability at the exact instant its timer ends, should it work? I wanted to see where the answer ended up in the compiled program.
 
-| Start here | Then read |
-| --- | --- |
-| [1 · Inspect a cooldown boundary](examples/01-cooldown/Field%20guide.md) | [Worked paper and decision](examples/01-cooldown/Worked%20paper.md) |
-| [2 · Take a Surge observation through Insight and back into a report](examples/02-surge-handoff/Field%20guide.md) | [Worked paper and decision](examples/02-surge-handoff/Worked%20paper.md) |
+## Where would I look first?
 
-For the second guide, the included setup program installs the pinned Windows x64 Electron runtime from its official release and verifies the download. Both guides use recorded evidence. The optional Surge live collector is unsigned and may be blocked by Windows Application Control.
+[Try the cooldown example](examples/01-cooldown/Field%20guide.md) with the saved listings. Write down your prediction for the boundary before opening the [worked example](examples/01-cooldown/Worked%20paper.md). I found it helpful to look at the same decision in two builds.
 
-Use a new report and export folder for each run. Notes, revisions and findings are separate from the source binaries.
+On Windows x64 with Python 3.12 or later and Tk, open **Insight-Windows/Launch Insight.pyw**. The saved example runs independently. To inspect a separate DLL, see the [Windows setup guide](Insight-Windows/README.md) for the MSVC x64 build tools and optional Ghidra support.
 
-## Recognizing a known file before the score changes
+## Why can't I find the second exercise in my copy of Surge?
 
-Could I recognize a familiar file before a game awarded a point? I built a Windows tool to find patterns in files without running them. I called it **Insight**. I also built a game for repeatable tests, **Surge Movement Lab**, or **Surge** for short. Across two scripted rounds, Surge held the point in all 10 trials where I let a match from Insight reach it normally. Surge awarded all 20 points for the clean files. [Study and data](cases/surge-detection/README.md)
+I used a **special Surge 0.4.5-acceptance.1 receiver** for this experiment. The [Insight preview](https://github.com/seaboose/Insight/releases/tag/v0.1.0-preview.1) includes it in the Surge folder. The regular Surge download lacks the two commands this exercise uses.
 
-I ran both rounds on one computer with graphics off and used harmless files. The [Surge study note](https://github.com/seaboose/Surge/blob/main/docs/insight-score-study.md) explains how the game’s update rate affected the time it took to notice a file.
+[Follow an observation into a report](examples/02-surge-handoff/Field%20guide.md) · [Compare with my notes](examples/02-surge-handoff/Worked%20paper.md)
+
+The included setup program downloads the pinned Windows x64 Electron runtime from its official release and verifies it. Use a new report and export folder for each attempt. The exercise uses recorded evidence. The optional live collector is unsigned and Windows Application Control may block it.
+
+## Could a game check a familiar file before it awarded a point?
+
+I tried this with harmless files in two scripted rounds on one computer. In the 10 ordinary match trials the game withheld the point each time. It awarded all 20 points in the comparison trials. The part I wanted to understand was how much time the game spent waiting for its next update. These trials only cover the inputs I chose.
+
+[Measurements and study design](cases/surge-detection/README.md) · [How the update interval affected timing](https://github.com/seaboose/Surge/blob/main/docs/insight-score-study.md)
 
 | Paper | What I cover |
 | --- | --- |
