@@ -2,6 +2,8 @@
 
 Extract this folder and double-click **Launch Insight.pyw**. Insight runs locally and reads x64 DLLs as data. User notes and saved cases live in your Windows profile.
 
+For the standalone file exchange, I run `python -B -m insight observe --help` from this folder. The [counter exercise](../examples/02-offline/README.md) includes the inputs. The command uses explicit local files and keeps the desktop casebook separate.
+
 I use Python 3.12 or later with Tk on Windows x64. The included cooldown exercise uses saved listings. Opening another DLL also requires Microsoft Visual C++ x64 build tools. Decompilation uses Ghidra 12.2 and JDK 25. Insight can use its existing installation under `%LOCALAPPDATA%\Insight\runtime`, or paths set in `GHIDRA_INSTALL_DIR` and `JAVA_HOME`.
 
 For optional DLL decompilation, install the x64 C++ tools and point those two variables at the extracted Ghidra folder and the JDK folder. [Python for Windows](https://www.python.org/downloads/windows/) · [Microsoft C++ Build Tools](https://visualstudio.microsoft.com/visual-cpp-build-tools/) · [Ghidra releases](https://github.com/NationalSecurityAgency/ghidra/releases) · [Temurin JDK 25](https://adoptium.net/temurin/releases/?version=25)
