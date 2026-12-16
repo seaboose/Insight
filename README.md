@@ -2,7 +2,11 @@
 
 Insight is a Windows workbench for studying compiled software. It connects instructions and file bytes to a reviewer’s notes so another person can check how a conclusion was reached.
 
-I built Insight to learn how code I write changes when it is compiled. I wanted to compare my interpretation with tools such as Ghidra and understand which details a higher-level explanation can leave out.
+I built Insight to learn how my code changes when I compile it. In the first exercise, I compare two builds of a cooldown timer. Does the timer report that the player is ready at exactly eight seconds, or only after that?
+
+**[Trace the cooldown rule in your browser](https://seaboose.me/insight.html)**
+
+![Insight highlights the instruction at offset 0x1C in the encoded build, with the matching bytes below and the C++ return statement alongside.](docs/insight-boundary.webp)
 
 Insight works independently of Surge. It can also [check a saved observation](docs/offline-exchange.md) against a reference file without running that file.
 
