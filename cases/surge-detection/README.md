@@ -1,6 +1,8 @@
 # Can a game recognize a known file before it awards a point?
 
-I wanted to know whether recognizing a known file could stop an unwanted action before a player’s score changed. A mistaken match matters just as much to the player who loses a point they earned. I built a Windows tool to recognize patterns in files without running them. I called it **Insight**. I also built a game that can run a round repeatedly and record the score. I named it **Surge Movement Lab**, or **Surge** for short. For this experiment, I gave Insight harmless files and watched what Surge did with the answer.
+Insight got the match right. By the time the result arrived, the game had already awarded the point. I’d delayed the result on purpose to see what the game would do while it waited.
+
+For this experiment I used an earlier build called **Surge Movement Lab**, shortened to **Surge** in the measurements below. Insight checked harmless files for known patterns without running them. I wanted to know how often a match arrived in time to affect the score. I also wanted to know whether a player could lose a point over a file that just looked similar.
 
 ## How I ran the experiment
 
@@ -26,7 +28,7 @@ When I let Insight’s match reach Surge normally, Surge withheld the point in *
 
 I could observe the start and end of the rename, but the file became visible somewhere in between. If Surge saw the file before the rename returned, that observation gave me an earlier upper bound. This is why I report a range for the median wait from the file becoming visible.
 
-Surge took about 4 ms to notice the file in the normal round and about 20 ms in the busy round. If I had started the timer when Insight received the file, I would have missed that wait. The score also caught something a timing figure alone could hide. When I deliberately delayed a correct match, Surge had already awarded the point by the time it received Insight’s result.
+Surge took about 4 ms to notice the file in the normal round and about 20 ms in the busy round. If I had started the timer when Insight received the file, I would have missed that wait.
 
 I ran these rounds without graphics on one Windows computer, using the same files each time. I would need a wider range of files and measurements during actual play to say how often a player might lose a point unfairly or how quickly Surge could stop a real disruption.
 

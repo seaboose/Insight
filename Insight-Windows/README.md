@@ -1,20 +1,30 @@
 # Insight for Windows
 
-Extract this folder and double-click **Launch Insight.pyw**. Insight runs locally and reads x64 DLLs as data. User notes and saved cases live in your Windows profile.
+## Open the cooldown example
+
+Use Python 3.12 or later with Tk on Windows x64. Extract this folder and double-click **Launch Insight.pyw**. Choose **File → Explore example · plain** to open the saved listing. Follow the [cooldown exercise](../examples/01-cooldown/Field%20guide.md) to compare it with the encoded version.
+
+Insight runs locally and reads x64 DLLs as data. User notes and saved cases live in your Windows profile.
 
 For the standalone file exchange, I run `python -B -m insight observe --help` from this folder. The [counter exercise](../examples/02-offline/README.md) includes the inputs. The command uses explicit local files and keeps the desktop casebook separate.
 
-I use Python 3.12 or later with Tk on Windows x64. The included cooldown exercise uses saved listings. Opening another DLL also requires Microsoft Visual C++ x64 build tools. Decompilation uses Ghidra 12.2 and JDK 25. Insight can use its existing installation under `%LOCALAPPDATA%\Insight\runtime`, or paths set in `GHIDRA_INSTALL_DIR` and `JAVA_HOME`.
+## Open another DLL
+
+Opening another DLL requires Microsoft Visual C++ x64 build tools. Decompilation uses Ghidra 12.2 and JDK 25. Insight can use its existing installation under `%LOCALAPPDATA%\Insight\runtime`, or paths set in `GHIDRA_INSTALL_DIR` and `JAVA_HOME`.
 
 For optional DLL decompilation, install the x64 C++ tools and point those two variables at the extracted Ghidra folder and the JDK folder. [Python for Windows](https://www.python.org/downloads/windows/) · [Build Tools for Visual Studio](https://visualstudio.microsoft.com/downloads/) · [Ghidra releases](https://github.com/NationalSecurityAgency/ghidra/releases) · [Temurin JDK 25](https://adoptium.net/temurin/releases/?version=25)
 
 Choose **Open DLL…** and press **F5** in a routine to decompile it. Select an underlined global in pseudocode to open its cross-references. **Read** and **Write** filter direct references. Open a row to inspect the instruction and its bytes, then choose **Return to** to recover your place. The **Calls** filter finds incoming calls to imports.
+
+## Arrange the workspace
 
 Open **Workspace** to choose **Investigation**, **Triage**, **Deep decompilation** or **Graph**. Triage shows strings and imports alongside their original file bytes. Deep decompilation links pseudocode, the listing and Struct Layout when space permits. Graph shows the current block and the selected instruction’s bytes.
 
 Choose **Stack vertically**, **Side by side** or **Swap pane order** to change the split. **Dock and detach** moves a live pane into its own window. Closing that window docks it again. Open **Save current layout…** to keep the arrangement, then choose its name under **Saved layouts** to restore it. Reopening Insight restores the last workspace and the build’s cursor and selected saved note revision.
 
 **Workspace → Keyboard and text size…** offers independent type sizes, a code typeface and editable shortcuts for the Insight, Ghidra, IDA Pro, Binary Ninja and Vim profiles. The shortcuts in this guide use the Insight profile. In the listing, hover over the **Iris** to identify marked instructions. Enable **Entropy overlay** to inspect how nearby byte distributions vary across the file.
+
+## Read a stack layout
 
 Select an underlined local variable in pseudocode to open **Stack Frame**. It shows the variable’s offset from RSP on routine entry, its size and its verified accesses. **Read** and **Write** narrow the list. **All** includes address calculations. Select an access to inspect its bytes, then choose **Return to** to recover the original instruction and variable. From the keyboard, use **Alt+L**, then **Enter**, to open a local.
 
@@ -24,15 +34,21 @@ For another recovered stack local, select its slot and choose **View layout**. T
 
 **Save layout** keeps the interpretation with this build, routine and stack storage. Open **Revisions…** to preview and restore an earlier version, or **Use recovered layout** to return to the initial interpretation. Saved revisions remain available after reopening the case.
 
+## Compare two builds
+
 Choose **Compare builds…** to compare two x64 DLLs or the open snapshot and a second file. Choose **Changed** and select a function. Select a pseudocode line or an instruction to highlight its verified evidence on each side. **Build details…** shows both file identities. **Return to investigation** restores the original workspace. All comparison analysis is read-only.
 
 Open **Graph** beside the listing to see the decoded routine’s basic blocks. Select a block or follow a branch to inspect its exact bytes. Use **Alt+Left** to return to the instruction you came from. The graph identifies incomplete ranges and unresolved branch destinations.
 
 In a two-build comparison, choose a basic block to see its matching evidence, linked pseudocode and instructions. Select a changed immediate value to inspect the two encodings. **Whole function** restores the full listing. For an unmatched private function, **Find private matches…** searches a bounded set of routines in the other build. Selecting a candidate opens it for inspection and leaves its identity advisory.
 
+## Find an instruction or string
+
 Press **Ctrl+K** or choose **Find / Go to…** to find an instruction address, function, file-backed string or workbench command. Inspect a string’s original bytes before opening its references. The **Visited** trail returns to a previous instruction in this build. **Inspector** shows the selected routine’s incoming and outgoing calls. Open a caller reference to see its assembly and bytes. The XREF matrix can group results by caller.
 
 If the initial string index covers only part of a large DLL, use the palette’s exact-text search to scan every file-backed section. Each substring match carries its own address and byte range.
+
+## Save notes and review earlier changes
 
 In **Analyst notes**, write a hypothesis and choose **Preview** to follow an instruction address such as `@0x181A` in a DLL or `@+0x64` in the pinned example routine. **Save note** creates a revision. Approve a saved revision to export it.
 
