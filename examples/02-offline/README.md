@@ -32,7 +32,7 @@ If the observation changes after I preview it, I have to read the new revision b
 
 ## Does the old lab recording work?
 
-In the same folder, I can read a saved observation from the second producer, a Windows collector I built for Surge. The DLL is a reference file. This check reads its saved bytes and needs no collector installation or disassembler.
+From the same folder, I can also check a saved observation from Surge’s Windows collector. The DLL is a reference file. This check reads its saved bytes and needs no collector installation or disassembler.
 
 ```powershell
 $capture = '../examples/02-surge-handoff/observation.jsonl'
@@ -40,4 +40,6 @@ $dll = '../examples/02-surge-handoff/lab_module_v2.dll'
 python -B -m insight observe $capture $dll --surge-row 1
 ```
 
-The first record reports nine matching bytes. Its address relative to the loaded module is 0x1010. Those bytes start at file offset 1040. I expect `equal` for that range. I cannot infer whether the function ran. I can use the same export and verification options above with these inputs by keeping `--surge-row 1` on each command. [Format and reader checks](../../docs/offline-exchange.md)
+The first record covers nine bytes at address `0x1010` relative to the loaded module. In the DLL on disk, those bytes start at file offset `0x410` (1040 decimal). All nine match, so I expect `equal` for that range. I still can’t say whether the function ran.
+
+To use the export and verification options above with this recording, keep `--surge-row 1` on each command. [Format and reader checks](../../docs/offline-exchange.md)

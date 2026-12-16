@@ -1,12 +1,14 @@
 # Insight
 
-Insight is a Windows workbench for studying compiled software. It connects instructions and file bytes to a reviewer’s notes so another person can check how a conclusion was reached.
+At exactly eight seconds, my cooldown rule and the version Qwen3 read from the compiled code both let me dash. A quarter of a second earlier, we disagree.
 
-I built Insight to learn how my code changes when I compile it. In the first exercise, I compare two builds of a cooldown timer. Does the timer report that the player is ready at exactly eight seconds, or only after that?
+I’m learning reverse engineering by looking for my own C++ logic in the compiled program. Insight is the Windows tool I use to compare instructions with the bytes in the file and save notes on what I think they do. The first exercise uses two builds of the same timer.
 
 **[Trace the cooldown rule in your browser](https://seaboose.me/insight.html)**
 
 ![Insight highlights the instruction at offset 0x1C in the encoded build, with the matching bytes below and the C++ return statement alongside.](docs/insight-boundary.webp)
+
+If you want to try the timer yourself, make a prediction before opening the [results of the model comparison](examples/01-cooldown/Worked%20paper.md#blind-comparison-on-the-published-objects).
 
 Insight works independently of Surge. It can also [check a saved observation](docs/offline-exchange.md) against a reference file without running that file.
 
