@@ -29,7 +29,7 @@ class Prompt(tk.Toplevel):
         self.value = value
         self.destroy()
 
-    def show(self, accept, action, focus=None, cancel="Cancel", safe_default=False):
+    def show(self, accept, action, focus=None, cancel="Cancel", safe_default=False, *, explicit=False):
         button = ttk.Button(self.actions, text=action, command=accept)
         button.pack(side="right")
         dismiss = None
@@ -41,6 +41,8 @@ class Prompt(tk.Toplevel):
             selected = self.focus_get()
             if isinstance(selected, ttk.Button):
                 selected.invoke()
+            elif explicit:
+                return
             elif safe_default:
                 self.finish()
             else:
@@ -56,6 +58,13 @@ class Prompt(tk.Toplevel):
         self.grab_set()
         (focus or (dismiss if safe_default else button)).focus_set()
         self.wait_window()
+        # Closing the owning application also destroys the modal and its focus targets.
+        try:
+            owner_alive = self.master.winfo_exists()
+        except tk.TclError:
+            return self.value
+        if not owner_alive:
+            return self.value
         if previous_grab and previous_grab.winfo_exists():
             previous_grab.grab_set()
         if previous_focus and previous_focus.winfo_exists():
@@ -89,7 +98,7 @@ def confirm(parent, title, message, action, cancel):
 
 def input_value(parent, title, label, action, initial="", browse=None):
     prompt = Prompt(parent, title)
-    ttk.Label(prompt.body, text=label).pack(anchor="w", pady=(0, 5))
+    ttk.Label(prompt.body, text=label, wraplength=min(520, parent.winfo_screenwidth()-80)).pack(anchor="w", pady=(0, 5))
     row = ttk.Frame(prompt.body)
     row.pack(fill="x")
     value = tk.StringVar(prompt, value=initial)
@@ -121,16 +130,20 @@ def choose_file(parent, initial=None):
 
     filename = str(Path.home() / initial) if saving else ""
     while True:
-        filename = input_value(parent, title, "Markdown or JSON path" if saving else "DLL path",
+        filename = input_value(parent, title, "Choose a new Markdown or JSON file. Check the note and cited evidence for private details before sharing." if saving else "DLL path",
                                "Export" if saving else "Open", filename, browse)
         if not filename:
             return None
         path = local_path(Path(filename.strip('"')).expanduser())
         if saving and not path.suffix:
             path = path.with_suffix(".md")
-        if not saving or not path.exists() or confirm(parent, "Replace finding",
-                f"Replace {path} with this approved revision?", "Replace", "Choose another path"):
-            return path
+        if saving and path.name.lower().endswith((".request.json", ".review.json")):
+            inform(parent, title, "Choose a finding filename separate from request and review files.")
+            continue
+        if saving and path.exists():
+            inform(parent, title, "This file already exists. Choose a new name to keep both copies.")
+            continue
+        return path
 
 
 def choose_recent(parent, records):

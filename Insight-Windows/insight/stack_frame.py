@@ -112,10 +112,6 @@ def project_regions(ranges, slots):
     return tuple(projected)
 
 
-def project_region(offset, size, slots):
-    return project_regions(((offset, size),), slots)[0]
-
-
 def _records(record, key, limit):
     items = record.get(key, [])
     if not isinstance(items, list) or len(items) > limit or not all(isinstance(s, dict) for s in items):

@@ -175,9 +175,10 @@ class LinkedViews(tk.Frame):
         table.rowconfigure(0, weight=1)
         self.listing = ttk.Treeview(table, columns=("address", "op", "args"), show="headings",
                                     height=5, style="Insight.Treeview", selectmode="browse")
-        for col, title, width in (("address", "RVA", 94), ("op", "Instruction", 85), ("args", "Operands", 230)):
+        for col, title, width in (("address", "RVA", 94), ("op", "Op", 85), ("args", "Operands", 230)):
             self.listing.heading(col, text=title, anchor="w")
             self.listing.column(col, width=width, minwidth=55, stretch=col == "args")
+        self.listing.bind("<Configure>", self._keep_selection_visible, add="+")
         self.listing.grid(row=0, column=0, sticky="nsew")
         scroll = ttk.Scrollbar(table, command=self.listing.yview, style="Insight.Vertical.TScrollbar")
         scroll.grid(row=0, column=1, sticky="ns")
@@ -377,7 +378,8 @@ class LinkedViews(tk.Frame):
         self._fit_reader_tabs()
         self.listing.delete(*self.listing.get_children())
         self.listing.heading("address", text="RVA" if is_dll else "Offset")
-        self.heading.configure(text=f"{name}   ·   {len(rows):,} instructions")
+        unit = "instruction" if len(rows) == 1 else "instructions"
+        self.heading.configure(text=f"{name}   ·   {len(rows):,} {unit}")
         for i, row in enumerate(rows):
             self.listing.insert("", "end", iid=str(i), values=(self._address(row.rva), row.op, row.args),
                                 tags=("branch",) if row.flow in {"jump", "conditional"} else ())
@@ -487,6 +489,11 @@ class LinkedViews(tk.Frame):
         self._flow()
         self.graph.select(index)
         self._iris_cursor()
+
+    def _keep_selection_visible(self, _event):
+        selected = self.listing.selection()
+        if selected:
+            self.listing.see(selected[0])
 
     def _picked(self, _event):
         items = self.listing.selection()

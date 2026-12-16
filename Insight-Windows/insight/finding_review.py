@@ -19,15 +19,17 @@ def _text(parent, value, *, readonly=True, height=4, code=False):
     return frame,widget
 
 
-def review_finding(parent, record, approve, export, navigate):
+def review_finding(parent, record, approve, export, navigate, *, latest=True):
     revision = record["revision"]
     frozen = bool(revision["approved"])
+    historical = not latest and not frozen
+    status = "approved" if frozen else "earlier draft · read only" if historical else "awaiting approval"
     view = Prompt(parent,"Review finding")
     view.resizable(True,True)
     view.body.columnconfigure(0, weight=1)
     view.body.rowconfigure(1, weight=1)
     heading = ttk.Label(view.body, text=f"{record['artifact']} · revision {revision['number']} · "
-                        f"{'approved' if frozen else 'awaiting approval'}\nSHA-256 {record['sha256']}",font=MONO)
+                        f"{status}\nSHA-256 {record['sha256']}",font=MONO)
     heading.grid(row=0,column=0,sticky="ew",pady=(0,5))
     heading.bind("<Configure>",lambda e:heading.configure(wraplength=max(100,e.width-4)))
     book = ttk.Notebook(view.body, style="Insight.TNotebook")
@@ -65,7 +67,7 @@ def review_finding(parent, record, approve, export, navigate):
     entries = []
     for i,(key,label) in enumerate((("tests","Analyst-reported tests"),("limitations","Limitations and open questions"))):
         ttk.Label(support,text=label).grid(row=i*2,column=0,sticky="w")
-        frame, entry = _text(support,record[key],readonly=frozen,height=2)
+        frame, entry = _text(support,record[key],readonly=frozen or historical,height=2)
         frame.grid(row=i*2+1,column=0,sticky="nsew")
         support.rowconfigure(i*2+1,weight=1)
         entries.append(entry)
@@ -92,4 +94,6 @@ def review_finding(parent, record, approve, export, navigate):
         view.finish()
     view.geometry(f"{min(760,max(360,parent.winfo_screenwidth()-85))}x"
                   f"{min(500,max(280,parent.winfo_screenheight()-110))}")
-    return view.show(finish,"Export…" if frozen else "Approve revision",focus=book,cancel="Close")
+    if historical:
+        return view.show(view.finish, "Close", focus=book, cancel=None)
+    return view.show(finish,"Export…" if frozen else "Approve revision",focus=book,cancel="Close",explicit=True)

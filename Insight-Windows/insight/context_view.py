@@ -1,6 +1,5 @@
 """A cursor-linked native drawer for statically observed callers and callees."""
 
-import tkinter as tk
 from tkinter import ttk
 from bisect import bisect_left
 

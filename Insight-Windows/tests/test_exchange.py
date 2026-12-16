@@ -6,10 +6,11 @@ from pathlib import Path
 import subprocess
 import sys
 from tempfile import TemporaryDirectory
+from types import SimpleNamespace
 import unittest
 from unittest.mock import patch
 
-from insight.exchange import check_observation, save_new
+from insight.exchange import check_observation, run, save_new
 from insight.records import read_document
 
 
@@ -59,6 +60,48 @@ class Exchange(unittest.TestCase):
         canonical = json.dumps(payload, ensure_ascii=False, sort_keys=True, separators=(",", ":"))
         self.assertEqual(sha256(canonical.encode()).hexdigest(), expected)
         return preview
+
+    def test_standard_input_needs_no_collector_adapter(self):
+        args = SimpleNamespace(observation=self.source, artifact=self.file, surge_row=None,
+                               export=None, verify=None, reviewed=None, finding=None, limitations=None)
+        with patch.dict(sys.modules, {"insight.surge_exchange": None, "insight.investigation": None}):
+            self.assertEqual(run(args)["comparison"], "different")
+        self.assertFalse(self.target.exists())
+
+    def test_legacy_input_requires_explicit_selection(self):
+        self.source = LEGACY / "observation.jsonl"
+        self.file = LEGACY / "lab_module_v2.dll"
+        self.invoke(reject=True)
+        self.assertFalse(self.target.exists())
+
+    def test_legacy_identity_and_coverage(self):
+        from insight.surge_exchange import as_byte_observation
+
+        data = (LEGACY / "lab_module_v2.dll").read_bytes()
+        rows = (LEGACY / "observation.jsonl").read_bytes().splitlines()
+        first, second = map(json.loads, rows[:2])
+        cases = [
+            ("different module", [first, dict(second, module_sha256="0"*64)]),
+            ("same identity, different metadata", [first, dict(first, scenario="another")]),
+            ("missing bytes", [dict(first, memory_status="failed", observed_hex=None, observed_sha256=None)]),
+            ("wrong reference location", [dict(first, range_rva=first["range_rva"] + 1)]),
+        ]
+        for name, records in cases:
+            with self.subTest(case=name):
+                self.source.write_text("\n".join(map(json.dumps, records)), encoding="utf-8")
+                with self.assertRaises(ValueError):
+                    as_byte_observation(self.source, data, 1)
+        self.assertFalse(self.target.exists())
+
+    def test_counter_single_variable(self):
+        for observed, expected in (("3037", "equal"), ("3038", "different")):
+            with self.subTest(observed=observed):
+                reading = dict(self.record, observed=observed)
+                self.source.write_text(json.dumps(reading), encoding="utf-8")
+                preview = self.invoke()
+                self.assertEqual(preview["observation"], reading)
+                self.assertEqual(preview["comparison"], expected)
+                self.assertFalse(self.target.exists())
 
     def test_plain_text_counter_and_exclusive_output(self):
         preview = self.round_trip("different")

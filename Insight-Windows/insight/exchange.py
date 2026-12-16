@@ -45,29 +45,6 @@ def check_observation(record, data):
     return "equal" if reference == observed else "different"
 
 
-def legacy_observation(path, data, number):
-    """Convert one complete capture row. Older captures have no revision counter."""
-    from .investigation import open_bytes
-    from .surge_exchange import read_observations, verify_observation
-
-    rows = read_observations(path, expected_module_size=len(data))
-    integer(number, 1, len(rows))
-    identities = {(row["session_id"], row["pid"], row["range_name"], row["phase"], row["captured_at"])
-                  for row in rows}
-    if len(identities) != len(rows) or len({row["source_sha256"] for row in rows}) != len(rows):
-        raise ValueError("Duplicate capture identity.")
-    if len({row["module_sha256"] for row in rows}) != 1:
-        raise ValueError("Select a capture for one module.")
-    row = rows[number - 1]
-    if row["memory_status"] != "complete":
-        raise ValueError("This exchange requires a complete observation.")
-    case = open_bytes("reference", "", data)
-    verify_observation(case, row)
-    return dict(schema="byte-observation", version=1, producer="surge", id=row["source_sha256"],
-                revision=1, sha256=case.digest, size=len(data), offset=case.image.offset(row["rva"], row["size"]),
-                reference=row["reference_hex"], observed=row["observed_hex"])
-
-
 def review(observation, comparison, finding, limitations):
     for text in (finding, limitations):
         if not isinstance(text, str) or not 1 <= len(text) <= 256 or not text.isprintable() or text.strip() != text:
@@ -127,7 +104,8 @@ def run(args):
     if args.surge_row is None:
         observation = read_document(snapshot(args.observation))
     else:
-        observation = legacy_observation(args.observation, data, args.surge_row)
+        from .surge_exchange import as_byte_observation
+        observation = as_byte_observation(args.observation, data, args.surge_row)
     comparison = check_observation(observation, data)
     digest = fingerprint(observation)
     if args.export is not None:

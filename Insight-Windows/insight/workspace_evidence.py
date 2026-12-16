@@ -25,10 +25,6 @@ def _file_sample(image, at):
     return section.rva + relative, image.data[offset:offset + min(WINDOW, section.backed - relative)]
 
 
-def file_window(image, at):
-    return _file_sample(image, at)[1]
-
-
 def entropy_windows(image, start, stop, *, base=0, data=b""):
     """Map visible byte addresses to their exact sample's entropy and backed length."""
     if not 0 <= stop-start <= WINDOW:
