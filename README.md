@@ -12,6 +12,12 @@ If you want to try the timer yourself, make a prediction before opening the [res
 
 Insight works independently of Surge. It can also [check a saved observation](docs/offline-exchange.md) against a reference file without running that file.
 
+## Can a correct match arrive too late?
+
+I had Insight scan harmless files while an earlier build of my game waited to award a point. In one trial, Insight found the match about 70 ms in, well within the game’s 250 ms deadline. I deliberately delayed delivery. By the time the game got the result at 268 ms, the player already had the point.
+
+[Explore all 100 trials across five conditions](https://seaboose.me/#timing) · [Check the measurements](cases/surge-detection/README.md#recheck-the-numbers)
+
 ## Getting started
 
 Use Python 3.12 or later with Tk on Windows x64. Open `Insight-Windows/Launch Insight.pyw` and choose **File → Explore example · plain**. The [first exercise](examples/01-cooldown/Field%20guide.md) uses saved listings and runs offline.
