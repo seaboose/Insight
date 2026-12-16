@@ -1,6 +1,6 @@
 # Does the cooldown expire exactly on time?
 
-Use the supplied Windows desktop app. This exercise needs Python with Tk and the bundled example files. Leave Surge closed.
+Use the supplied Windows desktop app. This exercise needs Python with Tk and the bundled example files.
 
 1. Double-click **Insight-Windows/Launch Insight.pyw**. Choose **File → Explore example · plain**. In the routine selector choose **main**. Offsets in this exercise start at zero within each routine.
 2. Select the call at **+0x5D**. The byte view should highlight **E8 00 00 00 00**. The caller has just copied the same double into both input registers. Write down your prediction for equality.

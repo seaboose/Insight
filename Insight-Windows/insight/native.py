@@ -64,17 +64,29 @@ class App:
         header = ttk.Frame(root,padding=(10,5))
         header.pack(fill="x")
         ttk.Button(header,text="Open DLL…",command=self.pick_dll).pack(side="left")
-        ttk.Button(header,text="Recent cases…",command=self.recent).pack(side="left",padx=3)
+        recent = ttk.Button(header,text="Recent cases…",command=self.recent)
+        recent.pack(side="left",padx=3)
         self.diff_button = ttk.Button(header, text="Compare builds…", command=self.diff.pick)
         self.diff_button.pack(side="left", padx=(0, 3))
         self.back = ttk.Button(header,text="←",width=3,command=lambda: self.visit(-1))
         self.forward = ttk.Button(header,text="→",width=3,command=lambda: self.visit(1))
         self.back.pack(side="left")
         self.forward.pack(side="left")
-        ttk.Button(header,text="Find / Go to…",command=self.jump).pack(side="right")
+        find = ttk.Button(header,text="Find / Go to…",command=self.jump)
+        find.pack(side="right")
         ttk.Label(header,textvariable=self.cursor,foreground="#ffb5be",font=MONO).pack(side="right",padx=5)
-        ttk.Label(header,textvariable=self.artifact,font=MONO_TITLE, width=1).pack(
-            side="left", padx=8, fill="x", expand=True)
+        artifact_label = ttk.Label(header,textvariable=self.artifact,font=MONO_TITLE, width=1)
+
+        def fit_header(_event):
+            compact = header.winfo_width() < header.winfo_fpixels("9i")
+            recent.configure(text="Recent…" if compact else "Recent cases…")
+            self.diff_button.configure(text="Compare…" if compact else "Compare builds…")
+            find.configure(text="Find…" if compact else "Find / Go to…")
+            if compact:
+                artifact_label.pack_forget()
+            else:
+                artifact_label.pack(side="left", padx=8, fill="x", expand=True)
+        header.bind("<Configure>", fit_header)
         scope = ttk.Frame(root,padding=(10,3))
         scope.pack(fill="x")
         scope.columnconfigure(1, weight=1)
@@ -625,8 +637,21 @@ class App:
         routine = self.routine
         if not (routine.rva <= target < routine.end):
             routine = next((r for r in self.case.routines if r.rva <= target < r.end), None) if self.case.image else None
-        if routine: self.navigate(routine,target)
-        else: self.status.set("Destination is outside the indexed code ranges.")
+        if routine:
+            self.navigate(routine, target)
+            return
+        image = self.case.image
+        section = image.section_at(target) if image else None
+        if section and section.executable:
+            offset = image.offset(target, 1)
+            length = min(8, section.rva + section.backed - target)
+            preview = image.data[offset:offset + length].hex(" ")
+            message = (f"RVA 0x{target:X} outside indexed routines. "
+                       f"File offset 0x{offset:X} · raw bytes {preview}. Selection unchanged.")
+        else:
+            message = f"No executable bytes at 0x{target:X}. Check the address in Find / Go to (Ctrl+K)."
+        self.views.flow_caption.configure(text=message)
+        self.status.set(message)
 
     def visit(self,delta):
         if self.xrefs.visible:
@@ -708,7 +733,12 @@ class App:
 
     def identity(self):
         if self.case:
-            dialogs.inform(self.root, "Artifact identity", f"{self.case.source}\n\nSHA-256\n{self.case.digest}")
+            size = (f"{len(self.case.data):,} bytes" if self.case.data is not None
+                    else "Saved listing · original file size unavailable")
+            if self.case.data is None and getattr(self.case, "example", None):
+                from .findings import packaged_object
+                size = f"{len(packaged_object(self.case)):,} bytes · packaged object"
+            dialogs.inform(self.root, "Artifact identity", f"{self.case.source}\n{size}\n\nSHA-256\n{self.case.digest}")
 
     def replay_results(self):
         if not self.case or not self.case.example:

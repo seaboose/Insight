@@ -1,9 +1,0 @@
-Surge is distributed under the MIT license in licenses/Surge-MIT.txt.
-The Surge-owned native samples use the Microsoft C++ static runtime.
-React, ReactDOM and Scheduler notices are in licenses/ and in the renderer.
-The Inter font license is in desktop/dist/fonts/.
-
-Windows Python with Tk is installed separately. A copy of its license is in licenses/Python-LICENSE.txt.
-Set up Surge.py installs Electron from the official Windows x64 release after checking its SHA-256.
-The runtime carries its Electron LICENSE and LICENSES.chromium.html, including third-party notices.
-Microsoft Build Tools, Ghidra, Java and the Unreal game are supplied separately from this distribution.

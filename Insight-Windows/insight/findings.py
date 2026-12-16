@@ -2,15 +2,22 @@
 
 import os
 from pathlib import Path
-import json
-import re
 from tempfile import NamedTemporaryFile
 
 from .byte_transforms import read_range
 from .finding_format import (MAX_CITATIONS, MAX_HISTORY, PROVENANCE, _canonical, _hash, _identity, _text,
                              serialize_record, validate_envelope)
 from .note_markdown import markdown
-from .records import local_path, read_local, unique_fields
+from .records import local_path, snapshot
+
+
+def packaged_object(case):
+    from .cooldown import ASSET_DIR, OBJECT_FILES
+    filename = OBJECT_FILES.get(case.example["name"])
+    data = snapshot(ASSET_DIR / filename) if filename else None
+    if data is None or _hash(data) != case.digest:
+        raise ValueError("Packaged object SHA-256 mismatch.")
+    return data
 
 
 def _check_bytes(case, citations):
@@ -19,13 +26,9 @@ def _check_bytes(case, citations):
         if case.data != case.image.data or _hash(case.data)!=case.digest:
             raise ValueError("Snapshot bytes differ from the recorded artifact SHA-256.")
     else:
-        from .cooldown import ASSET_DIR, OBJECT_FILES
-        from .records import snapshot
-        name = case.example["name"]
-        if name not in OBJECT_FILES or _hash(snapshot(ASSET_DIR/OBJECT_FILES[name]))!=case.digest:
-            raise ValueError("Packaged object SHA-256 mismatch.")
+        packaged_object(case)
         from .desktop import functions_for
-        functions = functions_for(name,case.digest)
+        functions = functions_for(case.example["name"],case.digest)
     for item in citations:
         key, at = item["routine"],item["address"]
         if key not in case.keys:
@@ -162,24 +165,6 @@ def build_record(store, case, note_id, number, *, draft=False):
     return document if draft and not rev["approved"] else validate_envelope(document)
 
 
-def _previous_export(path, record):
-    """Only replace a previously exported revision of this finding."""
-    if path.is_symlink() or path.stat().st_nlink != 1:
-        return False
-    try:
-        existing = read_local(path, 1024 * 1024).decode("utf-8")
-        if path.suffix.lower() == ".json":
-            prior = validate_envelope(json.loads(existing, object_pairs_hook=unique_fields))
-            return prior["finding_id"] == record["finding_id"]
-        heading = (f"# Insight finding\n\nFormat insight.finding v2\n\n"
-                   f"Finding ID `{record['finding_id']}` · revision ")
-        existing = existing.replace("\r\n", "\n")
-        return (existing.startswith(heading) and
-                re.search(r"\n\nRecord SHA-256 `[a-f0-9]{64}`\n\Z", existing) is not None)
-    except (ValueError, RecursionError):
-        return False
-
-
 def write_record(record, destination, case):
     verify_case(record, case)
     path = local_path(destination)
@@ -187,9 +172,8 @@ def write_record(record, destination, case):
         raise ValueError("Choose a Markdown or JSON destination.")
     if case.image is not None and path == Path(case.source).absolute():
         raise ValueError("Choose a destination separate from the DLL.")
-    replace = path.exists()
-    if replace and not _previous_export(path, record):
-        raise FileExistsError("Choose a new file or an earlier export of this finding.")
+    if path.exists():
+        raise FileExistsError("Choose a new filename to preserve the earlier export.")
     content = serialize_record(record,path.suffix[1:].lower())
     temp = NamedTemporaryFile(mode="w", encoding="utf-8", newline="\n", dir=path.parent, delete=False)
     tmp = Path(temp.name)
@@ -198,9 +182,7 @@ def write_record(record, destination, case):
             temp.write(content)
             temp.flush()
             os.fsync(temp.fileno())
-        if replace:
-            os.replace(tmp,path)
-        elif os.name == "nt":
+        if os.name == "nt":
             os.rename(tmp,path)  # Fail if another writer took the new name.
         else:
             os.link(tmp,path)

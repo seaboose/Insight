@@ -15,6 +15,7 @@ class Notes(tk.Frame):
         self.store, self.citation, self.navigate, self.notify = store, citation, navigate, notify
         self.follow_address = follow_address
         self.previewing = False
+        self.export_folder = None
         self.prediction = False
         self.case = self.pinned = self.note = None
         self.saved, self.history = [], []
@@ -38,22 +39,25 @@ class Notes(tk.Frame):
         self.preview = MarkdownPreview(self, self._follow_link)
         actions = ttk.Frame(self)
         actions.pack(side="bottom", fill="x")
+        self.guidance = ttk.Label(self, anchor="w")
+        self.guidance.pack(side="bottom", fill="x")
+        self.guidance.bind("<Configure>", lambda e: self.guidance.configure(wraplength=max(100, e.width-6)))
         self.editor.pack(fill="both", expand=True, pady=4)
         self.cite = ttk.Button(actions, command=self.follow)
         self.cite.pack(side="left")
         self.preview_toggle = ttk.Button(actions, text="Preview", command=self.toggle_preview)
         self.preview_toggle.pack(side="right")
         self.preview_toggle.state(["disabled"])
-        for text, action in [("Save note", self.save),("Approve", self.approve),("Export…", self.export)]:
+        def button(text, action):
             b = ttk.Button(actions, text=text, command=action)
             b.pack(side="left", padx=(4,0))
             b.state(["disabled"])
-            if text.startswith("Approve"): self.approval = b
-            if text.startswith("Export"): self.download = b
-            if text.startswith("Save"): self.commit = b
-        self.review_button = ttk.Button(actions,text="Review…",command=self.review)
-        self.review_button.pack(side="left",padx=(4,0))
-        self.review_button.state(["disabled"])
+            return b
+
+        self.commit = button("Save note", self.save)
+        self.review_button = button("Review…", self.review)
+        self.approval = button("Approve", self.approve)
+        self.download = button("Export…", self.export)
 
     def _scope(self):
         return (self.case.digest, self.pinned) if self.case and self.pinned else None
@@ -169,10 +173,26 @@ class Notes(tk.Frame):
         self.cite.configure(text="↗ " + label)
         approved = bool(self.history and self.history[self.active]["approved"])
         latest = self.active == len(self.history)-1
-        for b, enabled in [(self.commit,latest and self.dirty()),(self.approval,
-                bool(self.history) and latest and not approved and not self.prediction and not self.dirty()),
-                (self.download,approved and not self.dirty()),
-                (self.review_button,bool(self.history) and not self.prediction and not self.dirty())]:
+        dirty = self.dirty()
+        reviewable = bool(self.history) and not self.prediction and not dirty
+        if dirty:
+            hint = "Save changes as a revision before review or export."
+        elif self.prediction and not latest:
+            hint = "Saved prediction. Select a later revision to review."
+        elif self.prediction:
+            hint = "Save a new revision with your interpretation to enable review."
+        elif not self.history:
+            hint = "Write and save a note to enable review."
+        elif approved:
+            hint = "Export this approved revision. Save later evidence separately."
+        elif not latest:
+            hint = "Earlier draft. Select the latest revision for approval."
+        else:
+            hint = "Review the saved evidence. Approval enables export."
+        self.guidance.configure(text=hint)
+        for b, enabled in [(self.commit, latest and dirty), (self.review_button, reviewable),
+                           (self.approval, reviewable and latest and not approved),
+                           (self.download, approved and not dirty)]:
             b.state(["!disabled" if enabled else "disabled"])
 
     def new(self):
@@ -224,13 +244,16 @@ class Notes(tk.Frame):
         self.notify("Approved the selected revision.")
 
     def review(self):
+        if self.prediction and not self.dirty():
+            self.notify(self.guidance.cget("text"))
+            return
         if not self.note or self.dirty():
             self.notify("Save the interpretation to review its evidence and exact revision.")
             return
         from .finding_review import review_finding
         from .findings import build_record
         record = build_record(self.store,self.case,self.note["id"],self.active+1,draft=True)
-        review_finding(self,record,self.approve,self.export,self.navigate)
+        review_finding(self,record,self.approve,self.export,self.navigate,latest=self.active == len(self.history)-1)
 
     def export(self):
         if not self.note or self.dirty(): return
@@ -238,8 +261,13 @@ class Notes(tk.Frame):
         if not revision["approved"]: return
         from .findings import build_record, write_record
         record = build_record(self.store,self.case,self.note["id"],revision["number"])
-        name = dialogs.choose_file(self, f"insight-{record['finding_id'][:12]}-r{revision['number']}.md")
+        filename = f"insight-{record['finding_id'][:12]}-r{revision['number']}.md"
+        folder = self.export_folder
+        if folder is None or not folder.is_dir():
+            folder = Path(self.case.source).parent if self.case.image else Path.home()
+        name = dialogs.choose_file(self, folder / filename)
         if not name: return
         path = Path(name)
         write_record(record,path,self.case)
+        self.export_folder = path.absolute().parent
         self.notify("Exported " + path.name)

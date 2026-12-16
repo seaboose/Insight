@@ -3,9 +3,9 @@
 from hashlib import sha256
 import json
 
-from .investigation import open_dll
+from .investigation import open_bytes, open_dll
 from .observation_format import SCHEMAS, _hash, _text, validate_saved_observation
-from .records import read_local, unique_fields
+from .records import integer, read_local, unique_fields
 
 MAX_INPUT, MAX_ROWS = 1024*1024, 1000
 
@@ -76,7 +76,7 @@ def _check(cancel):
         raise ValueError("Surge import cancelled. The previous investigation is still open.")
 
 
-def read_observations(path, cancel=None):
+def read_observations(path, cancel=None, *, expected_module_size=None):
     _check(cancel)
     raw = read_local(path, MAX_INPUT)
     def reject_number(_):
@@ -102,13 +102,16 @@ def read_observations(path, cancel=None):
         result = []
         for row in rows:
             _check(cancel)
+            if expected_module_size is not None and isinstance(row, dict) and "module_size" in row:
+                if type(row["module_size"]) is not int or row["module_size"] != expected_module_size:
+                    raise ValueError("The capture's module size differs from the selected file.")
             result.append(_observation(row))
         return tuple(result)
     except (UnicodeError, RecursionError, json.JSONDecodeError) as error:
         raise ValueError("The selected file has invalid or excessively nested JSON.") from error
 
 
-def verify_observation(case, record):
+def _verified_range(case, record):
     validate_saved_observation(record)
     if case is None or case.image is None or case.digest != record["module_sha256"]:
         raise ValueError("The selected DLL SHA-256 does not match this Surge observation.")
@@ -116,7 +119,32 @@ def verify_observation(case, record):
     raw = case.data[at:at+record["size"]]
     if raw.hex() != record["reference_hex"]:
         raise ValueError("The Surge reference bytes disagree with the selected DLL at this RVA.")
-    return raw
+    return at, raw
+
+
+def verify_observation(case, record):
+    """Return the verified reference bytes for the desktop's saved observation."""
+    return _verified_range(case, record)[1]
+
+
+def as_byte_observation(path, data, number):
+    """Adapt one complete legacy row for the producer-neutral offline command."""
+    rows = read_observations(path, expected_module_size=len(data))
+    integer(number, 1, len(rows))
+    identities = {(r["session_id"], r["pid"], r["range_name"], r["phase"], r["captured_at"])
+                  for r in rows}
+    if len(identities) != len(rows) or len({r["source_sha256"] for r in rows}) != len(rows):
+        raise ValueError("Duplicate capture identity.")
+    if len({r["module_sha256"] for r in rows}) != 1:
+        raise ValueError("Select a capture for one module.")
+    row = rows[number - 1]
+    if row["memory_status"] != "complete":
+        raise ValueError("This exchange requires a complete observation.")
+    case = open_bytes("reference", "", data)
+    offset, raw = _verified_range(case, row)
+    return dict(schema="byte-observation", version=1, producer="surge", id=row["source_sha256"],
+                revision=1, sha256=case.digest, size=len(data), offset=offset,
+                reference=raw.hex(), observed=row["observed_hex"])
 
 
 def bind_observation(path, record, cancel=None):

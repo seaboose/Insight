@@ -6,6 +6,7 @@ from pathlib import Path
 import sys
 
 from .cooldown import CASE_DIR
+from .exchange import add_command, run
 from .replay import replay
 
 
@@ -35,7 +36,18 @@ def main():
     command.add_argument("--json", action="store_true", help="emit the reproducible score report")
     desktop = commands.add_parser("desktop", help="open the desktop investigation")
     desktop.add_argument("--dll", type=Path, metavar="PATH", help="inspect an x64 DLL read-only")
+    add_command(commands)
     args = parser.parse_args()
+    if args.command == "observe":
+        try:
+            print(json.dumps(run(args), indent=2, allow_nan=False))
+        except OSError:
+            print("Choose readable local inputs and a new output file.", file=sys.stderr)
+            return 2
+        except ValueError as error:
+            print(f"Observation rejected: {error}", file=sys.stderr)
+            return 2
+        return 0
     if args.command == "desktop":
         from .desktop import launch
 

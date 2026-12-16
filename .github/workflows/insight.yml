@@ -1,0 +1,32 @@
+name: Insight offline checks
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  workbench:
+    runs-on: windows-2022
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: Insight-Windows
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Check the desktop entry and saved listings
+        run: python -E -B -c "from insight.native import App; from insight.desktop import case_data; case_data()"
+      - name: Test the offline exchange and saved notes
+        run: python -E -B -m unittest discover -s tests -v
+      - name: Replay the cooldown exercise
+        run: python -E -B -m insight replay
+      - name: Verify all four retained responses
+        run: python -E -B -m insight.blind verify cases/survive-cooldown/blind --events cases/survive-cooldown/blind/events
+      - name: Recalculate the historical measurements
+        run: python -E -B ../cases/surge-detection/check.py
