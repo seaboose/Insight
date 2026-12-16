@@ -12,7 +12,7 @@ The [standard exchange](../Insight-Windows/insight/exchange.py) reads a referenc
 
 I used Codex to run 22 tests on Windows with Python 3.12. The [exchange tests](../Insight-Windows/tests/test_exchange.py) check that standard input works without the collector adapter. They also cover duplicate records and interrupted writes.
 
-The encoded cooldown answer initially scored 6/9. It used `>` and failed all three equality cases. Changing the saved answer to `>=` gave 9/9. Replaying the four original submissions checks the saved evidence without calling a model.
+In the encoded cooldown exercise, the strict comparison `>` scored 6/9 because it failed all three equality cases. Changing the saved answer to `>=` gave 9/9. The [four original model submissions](../examples/01-cooldown/Worked%20paper.md) each used `<=` and scored 3/9. Replaying those submissions checks the saved evidence without calling a model.
 
 ```powershell
 Set-Location Insight-Windows

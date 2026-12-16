@@ -38,7 +38,7 @@ I included a [results checker](check.py) so you can repeat my calculations with 
 python check.py
 ```
 
-I kept the [recorded measurements](measurements.json) with the checker. It compares each Surge score with Insight’s answer at the deadline, then recalculates the counts and medians. I included a fingerprint (SHA-256) of each original record so a reader with the original can verify its identity. To rerun the experiment, you need the Insight and Surge source code and the Windows tools for Unreal Engine. The Surge test runner uses the same benign files and rule.
+I kept the [recorded measurements](measurements.json) with the checker. It compares each Surge score with Insight’s answer at the deadline, then recalculates the counts and medians. I included a fingerprint (SHA-256) of each original record so a reader with the original can verify its identity. The original gameplay trials ran in a separate development build.
 
 ### Field reference
 

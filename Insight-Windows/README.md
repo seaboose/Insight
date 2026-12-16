@@ -6,7 +6,7 @@ For the standalone file exchange, I run `python -B -m insight observe --help` fr
 
 I use Python 3.12 or later with Tk on Windows x64. The included cooldown exercise uses saved listings. Opening another DLL also requires Microsoft Visual C++ x64 build tools. Decompilation uses Ghidra 12.2 and JDK 25. Insight can use its existing installation under `%LOCALAPPDATA%\Insight\runtime`, or paths set in `GHIDRA_INSTALL_DIR` and `JAVA_HOME`.
 
-For optional DLL decompilation, install the x64 C++ tools and point those two variables at the extracted Ghidra folder and the JDK folder. [Python for Windows](https://www.python.org/downloads/windows/) · [Microsoft C++ Build Tools](https://visualstudio.microsoft.com/visual-cpp-build-tools/) · [Ghidra releases](https://github.com/NationalSecurityAgency/ghidra/releases) · [Temurin JDK 25](https://adoptium.net/temurin/releases/?version=25)
+For optional DLL decompilation, install the x64 C++ tools and point those two variables at the extracted Ghidra folder and the JDK folder. [Python for Windows](https://www.python.org/downloads/windows/) · [Build Tools for Visual Studio](https://visualstudio.microsoft.com/downloads/) · [Ghidra releases](https://github.com/NationalSecurityAgency/ghidra/releases) · [Temurin JDK 25](https://adoptium.net/temurin/releases/?version=25)
 
 Choose **Open DLL…** and press **F5** in a routine to decompile it. Select an underlined global in pseudocode to open its cross-references. **Read** and **Write** filter direct references. Open a row to inspect the instruction and its bytes, then choose **Return to** to recover your place. The **Calls** filter finds incoming calls to imports.
 
