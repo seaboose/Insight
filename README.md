@@ -10,6 +10,10 @@ I’m learning reverse engineering by looking for my own C++ logic in the compil
 
 If you want to try the timer yourself, make a prediction before opening the [results of the model comparison](examples/01-cooldown/Worked%20paper.md#blind-comparison-on-the-published-objects).
 
+I checked the four saved Qwen3 8B answers. Each scored **3/9**. Only the ties were right. The two builds had identical scores, so this experiment gives me no evidence that encoding changed the result. [Replay the decisions and check the explanations](docs/decision-checks.md).
+
+I also wrote a [second exercise about batch sizes](examples/03-batch/batch.cpp). It has synthetic controls and no recorded model result yet.
+
 Insight works independently of Surge. It can also [check a saved observation](docs/offline-exchange.md) against a reference file without running that file.
 
 ## Can a correct match arrive too late?
