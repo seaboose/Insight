@@ -1,10 +1,10 @@
-# Did the saved counter reading match?
+# The saved counter reads 08 while the file says 07
 
-I made a tiny counter example to show how I check another tool’s observation. The device in this example is fictional. I wrote its reading by hand so I could tell exactly which bytes should differ. This exercise uses Python 3.12 or later on Windows with the standard library.
+The final digit differs at file offset 9. I wrote this reading by hand for a fictional device, so the example can test a byte comparison without establishing when a real counter changed.
 
-## What can I verify?
+## Check the saved reading in PowerShell
 
-From the repository root I run these commands in PowerShell.
+Run these commands from the repository root on Windows with Python 3.12 or later. They use only the standard library.
 
 ```powershell
 Set-Location Insight-Windows
@@ -15,11 +15,11 @@ $preview.observation
 $preview.comparison
 ```
 
-I check the reference file’s size and fingerprint first. In the preview, offset 8 means I skip eight bytes from the start of the file. The next two bytes are `3037`, which spell **07**. The saved reading contains `3038`, or **08**. I expect `different`. The file includes a final line feed, so saving a new copy with different line endings changes its identity.
+Insight checks the file’s size and fingerprint before comparing bytes. Starting at offset 8, the reference contains `3037` (07) while the saved reading contains `3038` (08). The comparison should report `different`. The final line feed counts toward the file fingerprint, so changing line endings changes the reference.
 
-## How do I pass the finding to another reader?
+## Export a finding and check it against both inputs
 
-After checking the preview I choose a fresh name and supply a short interpretation. The last command independently checks the saved finding against the selected inputs.
+Review the preview before exporting. The first command generates an unused output name in the temporary folder. The last Python command checks the exported finding against the original reading and counter.
 
 ```powershell
 $out = Join-Path $env:TEMP ("counter-" + [guid]::NewGuid().ToString() + ".json")
@@ -28,11 +28,11 @@ python -B -m insight observe $reading $counter --verify $out
 $out
 ```
 
-If the observation changes after I preview it, I have to read the new revision before I can use its fingerprint. Repeating the export with the same output name fails. I can send a reader the finding and the two original inputs to repeat the check.
+Insight refuses to overwrite an existing finding. If the observation changes, review it again and use its new fingerprint. Another reader needs the finding and both original inputs to repeat the check.
 
-## Does the old lab recording work?
+## Compare nine saved Surge bytes with the lab DLL
 
-From the same folder, I can also check a saved observation from Surge’s Windows collector. The DLL is a reference file. This check reads its saved bytes and needs no collector installation or disassembler.
+From the same folder, run the following check without installing the collector or a disassembler. Insight reads the DLL as a reference file.
 
 ```powershell
 $capture = '../examples/02-surge-handoff/observation.jsonl'
@@ -40,6 +40,6 @@ $dll = '../examples/02-surge-handoff/lab_module_v2.dll'
 python -B -m insight observe $capture $dll --surge-row 1
 ```
 
-The first record covers nine bytes at address `0x1010` relative to the loaded module. In the DLL on disk, those bytes start at file offset `0x410` (1040 decimal). All nine match, so I expect `equal` for that range. I still can’t say whether the function ran.
+The first record covers nine bytes at module-relative address `0x1010`. They start at file offset `0x410` (1040 decimal) in the DLL. All nine bytes match, so the expected comparison is `equal`. This sample cannot tell me whether the function ran.
 
-To use the export and verification options above with this recording, keep `--surge-row 1` on each command. [Format and reader checks](../../docs/offline-exchange.md)
+Keep `--surge-row 1` on each command when exporting or verifying a finding from this capture. [Format and reader checks](../../docs/offline-exchange.md)

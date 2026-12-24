@@ -1,20 +1,32 @@
-# Can a game recognize a known file before it awards a point?
+# A delayed file match cost Surge the chance to withhold a point
 
-Insight got the match right. By the time the result arrived, the game had already awarded the point. I’d delayed the result on purpose to see what the game would do while it waited.
+Surge withheld the point in all 20 trials where a known match arrived in time. I delayed delivery of the same result in 20 more trials and the player kept every point. Insight had identified the file correctly in both cases.
 
-For this experiment I used an earlier build called **Surge Movement Lab**, shortened to **Surge** in the measurements below. Insight checked harmless files for known patterns without running them. I wanted to know how often a match arrived in time to affect the score. I also wanted to know whether a player could lose a point over a file that just looked similar.
+I ran 100 trials with harmless files in an earlier game build called **Surge Movement Lab**. Insight scanned the files without running them. A separate test had shown that an earlier rule could mistake ordinary data for executable code. I kept that look-alike file in the study to test the revised rule.
 
-## How I ran the experiment
+## How the rule distinguished code from ordinary data
 
-In Insight, I used a tool for examining compiled code, **Ghidra**, to find two pieces of text used by the same function. I used a sequence of bytes from the start of that function to finish the rule for a pattern scanner, **YARA 4.6.0**. For a match, both pieces of text had to be present, and the byte sequence had to sit in a part of the file marked as code the computer could run. In an earlier benchmark, I timed five separate runs that each created and checked a draft rule on a harmless file. The middle time, or median, was **24.987 seconds**. For the Surge trials, Insight already had the rule.
+I used Ghidra in Insight to find two strings used by the same function. My YARA 4.6.0 rule required both strings, plus a sequence of bytes from the start of that function in a section marked executable. The look-alike file stored the pattern as ordinary data.
 
-I first ran Surge in a standalone test world using **Unreal Engine 5.8.4**, the game development software I used to build Surge. I gave Surge 15 updates to act on each file while Insight scanned it in the background. I ran each condition ten times. Surge withheld all 10 points for ordinary matches and awarded all 20 for the two clean files. One clean file was a look-alike that stored the patterns as ordinary data. The median time for an ordinary matching decision was **50.0 ms**. I also delayed 10 matches and supplied 10 invalid inputs. Under my test policy the player kept the point in each of those trials.
+Creating and checking a draft rule took a median of 24.987 seconds over five earlier benchmark runs. The game trials used a rule Insight already had, so those 24.987 seconds never entered the decision times.
 
-For the two Spillway Easy rounds, I used the same starting number (seed 1337) to repeat the game setup. I capped Surge at 60 frames per second and set a 250 ms deadline from the start of each trial. A separate worker finished writing the file, then renamed it so Surge could see it. Surge checked for arrivals once per update. In the busy round I added 24 ms of extra work to each update while a trial was active.
+## The first 50 trials used a 15-update deadline
+
+In a standalone Unreal Engine 5.8.4 test world, Surge allowed 15 updates after intake for a result to affect the score. The median time from intake to a decision on an ordinary match was 49.968 ms.
+
+| Condition | Points withheld | Points awarded |
+| --- | ---: | ---: |
+| Known match | 10 | 0 |
+| Clean comparison | 0 | 10 |
+| Clean look-alike | 0 | 10 |
+| Delayed match | 0 | 10 |
+| Invalid input | 0 | 10 |
 
 ## What I observed in the two rounds
 
-When I let Insight’s match reach Surge normally, Surge withheld the point in **10 of 10 trials** with the known file. It awarded the point in **20 of 20 trials** with the clean comparisons. For the matching file, I timed the wait from the moment it became visible until Surge made its decision. The median was about **54 milliseconds** in the normal round. In the busy round it was **71 milliseconds**.
+The median wait for Surge to notice the file grew from about 4 ms to 20 ms when I added 24 ms of work to each active game update. Starting the clock when Insight received the file would have hidden that delay.
+
+For the remaining 50 trials I ran two Spillway Easy rounds from seed 1337 with a 60 fps cap. Both gave Surge 250 ms from the start of each trial. A worker renamed the completed file to publish it, and Surge checked for arrivals once per update.
 
 | Surge outcome or timing | Normal round | Busy round |
 | --- | ---: | ---: |
@@ -26,23 +38,21 @@ When I let Insight’s match reach Surge normally, Surge withheld the point in *
 | Time until Surge decided on the matching file, median | 53.388–54.036 ms | 70.980–71.660 ms |
 | Time between Surge updates, median | 16.403 ms (403 intervals) | 25.633 ms (252 intervals) |
 
-I could observe the start and end of the rename, but the file became visible somewhere in between. If Surge saw the file before the rename returned, that observation gave me an earlier upper bound. This is why I report a range for the median wait from the file becoming visible.
+I timed both ends of the rename. The file became visible somewhere between them, or by the first observation if Surge saw it before the rename returned. Those bounds give the ranges in the two timing rows.
 
-Surge took about 4 ms to notice the file in the normal round and about 20 ms in the busy round. If I had started the timer when Insight received the file, I would have missed that wait.
-
-I ran these rounds without graphics on one Windows computer, using the same files each time. I would need a wider range of files and measurements during actual play to say how often a player might lose a point unfairly or how quickly Surge could stop a real disruption.
+I reused the same files on one Windows computer with graphics off. These trials can’t estimate false alarms across ordinary files or the response time during live play. The [supporting records](additional-evidence.md) separate the earlier file-write experiment from the scoring trials.
 
 ## Recheck the numbers
 
-I included a [results checker](check.py) so you can repeat my calculations with the Python interpreter, version 3.8 or newer. Keep the folder together and run the command below. It uses only the standard library.
+Run the [checker](check.py) from this folder with Python 3.8 or newer. It uses only the standard library.
 
 ```console
 python check.py
 ```
 
-I kept the [recorded measurements](measurements.json) with the checker. It compares each Surge score with Insight’s answer at the deadline, then recalculates the counts and medians. I included a fingerprint (SHA-256) of each original record so a reader with the original can verify its identity. The original gameplay trials ran in a separate development build.
+The checker compares each score with Insight’s answer at the deadline, then recalculates the counts and medians from the [recorded measurements](measurements.json). Each source record has a SHA-256 fingerprint for anyone with the original. Replaying the game itself requires the development build.
 
-### Field reference
+### Fields in measurements.json
 
 | Recorded field | How to read it |
 | --- | --- |

@@ -55,7 +55,7 @@ class App:
         self.decompiled = OrderedDict()
         self.case = self.routine = None
         self.rows, self.trail, self.step, self.index = [], [], -1, 0
-        self.status = tk.StringVar(value="Choose an x64 DLL to begin a read-only investigation.")
+        self.status = tk.StringVar(value="Open an x64 DLL read-only, or choose File → Explore example · plain.")
         self.artifact = tk.StringVar(value="No artifact open")
         self.cursor = tk.StringVar(value="")
         self.diff = BinaryComparison(self)
@@ -377,7 +377,7 @@ class App:
                     failed(str(error))
                 elif decompiler:
                     self.views.decompiler_state(str(error))
-                    self.status.set("Decompilation did not finish. The listing and notes are available.")
+                    self.status.set("Decompilation stopped. You can still use the listing and notes.")
                 else:
                     self.error(str(error))
         self.work_timer = self.root.after(10,check)
@@ -400,7 +400,7 @@ class App:
         self.cancel.pack_forget()
         if announce:
             self.sync_routine()
-            self.status.set("Cancelled. Current investigation retained.")
+            self.status.set("Cancelled. Your current case is still open.")
 
     def pick_dll(self):
         path = dialogs.choose_file(self.root)
@@ -431,7 +431,7 @@ class App:
                         indexed(case, index)
                     self.busy("Recovering the saved caller…", lambda stop: build_index(case.image, stop), recovered)
                     return
-                raise ValueError("Requested routine is missing. The previous case remains intact.")
+                raise ValueError("The requested routine is missing. Your previous case is unchanged.")
             routine = case.keys[target_key] if target_key is not None else case.routines[0]
             if target_key is None and case.image is not None:
                 routine = next((r for r in case.routines if r.rva == case.image.entry),routine)
@@ -482,7 +482,7 @@ class App:
         for i,row in enumerate(rows):
             if row.rva == at:
                 if raw is not None and row.raw != raw:
-                    raise ValueError("Citation mismatch. The bytes differ from the saved instruction.")
+                    raise ValueError("The bytes at this address differ from the cited instruction.")
                 return i
         raise ValueError("That address is outside the decoded range or between instruction starts.")
 
@@ -625,7 +625,7 @@ class App:
         if not routine.rva <= at < routine.end:
             matches = [r for r in case.routines if r.rva <= at < r.end] if case.image else []
             if len(matches) != 1:
-                self.status.set("The note address has no unique indexed instruction range.")
+                self.status.set("Insight could not match the note address to a single instruction range.")
                 return
             routine = matches[0]
         self.navigate(routine, at)

@@ -1,6 +1,6 @@
-# Did Ghidra account for every instruction?
+# Ghidra linked three of four instructions to the return expression
 
-The arithmetic agreed. Ghidra linked the return expression to three of four instructions. I still needed the listing to identify the initial copy.
+Ghidra recovered the arithmetic in `LabCodeProbe` but left the initial register copy out of the instruction links. I found its address in a comment and checked the bytes in the listing.
 
 I used Codex to compare Insight’s [recorded listing](../examples/02-surge-handoff/Worked%20paper.md) with Ghidra 12.2 on Windows. I checked the [lab DLL](../examples/02-surge-handoff/lab_module_v2.dll) against its recorded fingerprint. The comparison read nine bytes from `LabCodeProbe` without executing the DLL. Automatic analysis was disabled.
 
@@ -15,8 +15,8 @@ return (param_1 ^ 0x46) + 0x11;
 | 0x1015 | Add 0x11 | Yes |
 | 0x1018 | Return the result | Yes |
 
-The first address appeared in a comment. I counted only verified instruction links. This single example cannot establish general accuracy or runtime behavior.
+I counted only verified links from the return expression. The comparison covers one function in a file on disk. I have no execution trace for it.
 
-## Repeat the comparison
+## Repeat the comparison with the lab DLL
 
 Follow the [Windows setup](../Insight-Windows/README.md). Open the lab DLL read-only, select `LabCodeProbe` and choose **Decompile with Ghidra**. Compare the highlighted addresses with the listing. The automated run called the same integration directly.

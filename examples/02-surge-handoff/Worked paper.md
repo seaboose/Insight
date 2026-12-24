@@ -1,6 +1,6 @@
-# A nine-byte observation
+# The nine LabCodeProbe bytes matched the reference DLL
 
-Surge recorded the range LabCodeProbe at module-relative address 0x1010. Insight bound it to the selected DLL by SHA-256, `02c1d3df138b99ab71711d985d6ad11a78999a1a38f24774c8d01967563de329`. The file supplied the instructions below. The capture independently supplied the same nine bytes with read mask `111111111`.
+At the recorded sample time, all nine readable memory bytes at RVA `0x1010–0x1018` matched the corresponding bytes in the lab DLL. Surge recorded the range with read mask `111111111`. Insight identified the DLL by SHA-256 `02c1d3df138b99ab71711d985d6ad11a78999a1a38f24774c8d01967563de329`.
 
 | RVA | Exact bytes | Interpretation |
 | --- | --- | --- |
@@ -9,6 +9,6 @@ Surge recorded the range LabCodeProbe at module-relative address 0x1010. Insight
 | 0x1015 | 83 C0 11 | Add 0x11 to EAX with 32-bit arithmetic. |
 | 0x1018 | C3 | Return to the caller. |
 
-From the instructions, an input of zero would produce 0x57. That is a prediction derived from the listing. The observation contains neither an input value nor a recorded return value.
+From these instructions I’d expect an input of zero to produce `0x57`. The capture contains no input or return value. It leaves execution history and bytes outside this range unknown.
 
-**Reporting decision.** Cite the reviewed finding for this statement: “At the recorded sample time, the nine readable memory bytes at RVA 0x1010–0x1018 matched the corresponding bytes of the identified DLL.” Keep the arithmetic interpretation separately attributed to static analysis. Execution history and bytes outside this range remain unknown. In the exported HTML, follow the evidence citation and verify the finding revision, module fingerprint, and capture coverage.
+Cite the reviewed finding for the nine-byte match. Attribute the arithmetic prediction to the listing. In the exported HTML, follow the evidence citation to the correct finding revision and check its module fingerprint and coverage.
