@@ -1,6 +1,6 @@
 # Verify a byte observation against a local file
 
-Insight can check one complete byte range without installing the tool that captured it. A second reader can verify the exported finding independently with the same file and a trusted copy of the current observation.
+You can check a complete byte range in Insight without installing the tool that recorded it. To verify an exported finding independently, another reader needs the same reference file and a trusted copy of the current observation.
 
 [Example observation](../examples/02-offline/reading.json) · [Example file](../examples/02-offline/counter.txt)
 
@@ -46,6 +46,6 @@ Supply `--surge-row` and a one-based record number on every operation to load th
 
 The adapter accepts up to 1,000 records in a 1 MiB capture. It requires a single module and rejects duplicate capture identities. For a complete range it checks the DLL hash, maps the module-relative address to a file offset and verifies the reference bytes there.
 
-The producer is `surge`. The canonical source-row hash serves as the ID, so changing the row gives it a new ID. Revision stays at 1 because the capture has no revision sequence.
+The producer is `surge`. The adapter uses the source row’s canonical hash as the ID, so changing the row also changes the ID. The revision stays at 1 because the capture has no revision sequence.
 
 The command excludes partial ranges. Keep the original capture for any follow-up. Desktop note history and `insight.finding` v2 exports use a separate format. The [historical guide](../examples/02-surge-handoff/Field%20guide.md) identifies the receiver for those exports.

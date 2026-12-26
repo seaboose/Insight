@@ -16,7 +16,7 @@ For ordinary matches the revised rule took a median of 20.4982 ms and a maximum 
 
 ## Six Surge editor checks passed before the scoring trials
 
-The test report recorded no failures or warnings.
+The test report recorded no warnings.
 
 | Recorded test name | Outcome |
 | --- | --- |
@@ -29,7 +29,7 @@ The test report recorded no failures or warnings.
 
 ## Reopening 72 scripted rounds preserved 86,973 records
 
-Surge 0.4.13-local.1 reopened all 72 exports with the original evidence intact. A second pass skipped every duplicate. The two rounds where I measured file arrivals used separate recordings.
+Surge 0.4.13-local.1 reopened all 72 exports with the original evidence intact and skipped every duplicate on a second pass. The two rounds where I measured file arrivals used separate recordings.
 
 ## Scoring after 15 updates
 

@@ -1,6 +1,6 @@
 # Exit code 0 can accompany a byte mismatch
 
-Insight returned exit code 0 for both readings of my [fictional counter](../examples/02-offline/README.md). The exit code tells me the check finished. I have to read `comparison` to tell whether the bytes matched.
+Both readings of my [fictional counter](../examples/02-offline/README.md) gave me exit code 0. That told me the check had finished, so I still needed `comparison` to see whether the bytes matched.
 
 ## Changing the last digit of the saved reading
 
@@ -22,6 +22,6 @@ python -E -B -m unittest discover -s tests -p test_exchange.py -k counter_single
 
 In **Analyst notes**, I check the cited instruction before approving a revision and export it under a fresh name. If new evidence changes my reading, I choose **New note** and date the follow-up. I enter the original Finding ID and revision by hand, along with the artifact’s SHA-256. Someone with the old export can then check my reference without access to my casebook.
 
-I keep the desktop export separate from the [offline comparison](offline-exchange.md). The export records what I approved. The command checks a producer’s observation against the supplied file.
+I keep the desktop export separate from the [offline comparison](offline-exchange.md) because they answer different questions. The export records what I approved, while the command checks a producer’s observation against the supplied file.
 
-I used Codex to implement the changes and run the Windows checks. The tests included simulated file choices and actual desktop controls with a temporary casebook reopened for review. A separate Codex reviewer checked the code. Codex also inspected the windows at two sizes. I haven’t tested whether a first-time reader can follow the references unaided.
+I used Codex to implement the changes and test them on Windows with simulated file choices and actual desktop controls. The checks included reopening a temporary casebook and inspecting the windows at two sizes. A separate Codex reviewer checked the code. I haven’t tested whether a first-time reader can follow the references unaided.

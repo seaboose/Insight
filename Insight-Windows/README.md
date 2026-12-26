@@ -1,6 +1,6 @@
 # Insight for Windows
 
-The bundled cooldown exercise runs offline with Python 3.12 or later and Tk on Windows x64. You can compare both saved listings without installing a compiler or Ghidra. Insight stores your notes and cases in your Windows profile.
+Start with the bundled cooldown exercise on Windows x64. You need Python 3.12 or later with Tk, but the two saved listings work offline without a compiler or Ghidra. Insight stores notes and cases in your Windows profile.
 
 ## Open the cooldown example
 
@@ -25,11 +25,13 @@ Choose a layout under **Workspace**.
 | Deep decompilation | The listing beside pseudocode, with Struct Layout when space permits |
 | Graph | The current block and the selected instruction’s bytes |
 
-**Stack vertically** and **Side by side** change the split. **Swap pane order** reverses it. Use **Dock and detach** to move a pane into its own window. Closing the window docks it again.
+Choose **Stack vertically** or **Side by side** to change the split, then **Swap pane order** to reverse it. **Dock and detach** moves a pane into its own window until you close that window.
 
 Choose **Save current layout…** to add your arrangement to **Saved layouts**. Reopening Insight restores the last workspace along with the build’s cursor position and selected note revision.
 
-Under **Workspace → Keyboard and text size…**, you can set type sizes and the code typeface independently. The shortcut profiles are Insight, Ghidra, IDA Pro, Binary Ninja and Vim. This guide uses the Insight defaults. Hover over the **Iris** in the listing to identify marked instructions. The **Entropy overlay** shows how the byte distribution changes across the file.
+This guide uses the Insight shortcuts. Under **Workspace → Keyboard and text size…**, choose the Insight, Ghidra, IDA Pro, Binary Ninja or Vim profile. You can also set the type sizes and code typeface independently.
+
+Hover over the **Iris** in the listing to identify marked instructions. The **Entropy overlay** shows how the byte distribution changes across the file.
 
 ## Read a stack layout
 
@@ -68,7 +70,7 @@ Open **Investigation → Function triage…** to record or filter routine status
 | Stack local in pseudocode | **Alt+L** |
 | Verified function in pseudocode | **Alt+F**. Press **Enter** to open it and **Return to** to restore the original instruction and symbol. |
 
-**Investigation → Analysis history…** lets you undo or redo symbol and triage edits after reopening Insight. **Restore after selected** restores the state immediately after an edit. Editing from an earlier point starts a new forward history. Notes keep separate revision and approval records.
+Use **Investigation → Analysis history…** to undo or redo symbol and triage edits, even after reopening Insight. **Restore after selected** takes you to the state just after an edit. Editing from there starts a new forward history. Notes keep their own revisions and approvals.
 
 ## Inspect bytes and runtime evidence
 

@@ -1,6 +1,6 @@
 # The saved counter reads 08 while the file says 07
 
-The final digit differs at file offset 9. I wrote this reading by hand for a fictional device, so the example can test a byte comparison without establishing when a real counter changed.
+The final digit differs at file offset 9. Because I wrote the reading by hand for a fictional device, this example can show a mismatch but can’t tell us when a real counter changed.
 
 ## Check the saved reading in PowerShell
 
@@ -15,7 +15,7 @@ $preview.observation
 $preview.comparison
 ```
 
-Insight checks the file’s size and fingerprint before comparing bytes. Starting at offset 8, the reference contains `3037` (07) while the saved reading contains `3038` (08). The comparison should report `different`. The final line feed counts toward the file fingerprint, so changing line endings changes the reference.
+Insight checks the file’s size and fingerprint before comparing bytes. Expect `different` because the reference contains `3037` (07) at offset 8 and the saved reading contains `3038` (08). The final line feed counts toward the file fingerprint, so keep the original line endings.
 
 ## Export a finding and check it against both inputs
 

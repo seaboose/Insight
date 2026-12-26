@@ -1,6 +1,6 @@
 # Verify the original nine-byte Surge capture in Insight
 
-Insight can check the saved observation without Surge. Use Windows x64 with Python, Tk and the Microsoft x64 build tools.
+You can check the saved observation in Insight without installing Surge. For the steps below, use Windows x64 with Python, Tk and the Microsoft x64 build tools.
 
 1. Choose **File → Open Surge observation…** and select `observation.jsonl`.
 2. Select the first `LabCodeProbe` record. Choose **Verify DLL…** and select `lab_module_v2.dll`.

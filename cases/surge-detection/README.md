@@ -1,14 +1,14 @@
 # A delayed file match cost Surge the chance to withhold a point
 
-Surge withheld the point in all 20 trials where a known match arrived in time. I delayed delivery of the same result in 20 more trials and the player kept every point. Insight had identified the file correctly in both cases.
+Insight identified the file correctly in both sets of trials. When the result arrived in time, Surge withheld the point in all 20 trials. When I delayed delivery, the player kept the point in all 20.
 
-I ran 100 trials with harmless files in an earlier game build called **Surge Movement Lab**. Insight scanned the files without running them. A separate test had shown that an earlier rule could mistake ordinary data for executable code. I kept that look-alike file in the study to test the revised rule.
+I ran 100 trials with harmless files in an earlier game build called **Surge Movement Lab**. Insight scanned the files without running them. I included a clean look-alike because an earlier rule had mistaken its ordinary data for executable code.
 
 ## How the rule distinguished code from ordinary data
 
 I used Ghidra in Insight to find two strings used by the same function. My YARA 4.6.0 rule required both strings, plus a sequence of bytes from the start of that function in a section marked executable. The look-alike file stored the pattern as ordinary data.
 
-Creating and checking a draft rule took a median of 24.987 seconds over five earlier benchmark runs. The game trials used a rule Insight already had, so those 24.987 seconds never entered the decision times.
+The game trials used a rule Insight already had, so the decision times exclude the 24.987 seconds it took to create and check a draft rule (median of five earlier runs).
 
 ## The first 50 trials used a 15-update deadline
 
@@ -38,7 +38,7 @@ For the remaining 50 trials I ran two Spillway Easy rounds from seed 1337 with a
 | Time until Surge decided on the matching file, median | 53.388–54.036 ms | 70.980–71.660 ms |
 | Time between Surge updates, median | 16.403 ms (403 intervals) | 25.633 ms (252 intervals) |
 
-I timed both ends of the rename. The file became visible somewhere between them, or by the first observation if Surge saw it before the rename returned. Those bounds give the ranges in the two timing rows.
+I timed both ends of the rename because I couldn’t observe the exact instant the file became visible. It appeared between those timestamps, or by the first sighting if Surge saw it before the rename returned. That uncertainty accounts for the two timing ranges.
 
 I reused the same files on one Windows computer with graphics off. These trials can’t estimate false alarms across ordinary files or the response time during live play. The [supporting records](additional-evidence.md) separate the earlier file-write experiment from the scoring trials.
 

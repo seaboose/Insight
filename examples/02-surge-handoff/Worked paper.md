@@ -9,6 +9,6 @@ At the recorded sample time, all nine readable memory bytes at RVA `0x1010–0x1
 | 0x1015 | 83 C0 11 | Add 0x11 to EAX with 32-bit arithmetic. |
 | 0x1018 | C3 | Return to the caller. |
 
-From these instructions I’d expect an input of zero to produce `0x57`. The capture contains no input or return value. It leaves execution history and bytes outside this range unknown.
+From these instructions I’d expect an input of zero to produce `0x57`. Because the capture contains no input or return value, I can’t tell whether the function ran. The bytes outside this range are also unknown.
 
 Cite the reviewed finding for the nine-byte match. Attribute the arithmetic prediction to the listing. In the exported HTML, follow the evidence citation to the correct finding revision and check its module fingerprint and coverage.

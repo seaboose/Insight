@@ -1,6 +1,6 @@
 # Qwen3 reversed the cooldown comparison in both builds
 
-All four saved Qwen3 8B answers scored 3/9. The model chose `now <= deadline` where both compiled routines require `now >= deadline` for the finite inputs I tested. The two expressions agree only at the deadline.
+All four saved Qwen3 8B answers scored 3/9 because the model chose `now <= deadline` where both compiled routines require `now >= deadline`. For the finite inputs I tested, the two expressions agree only at the deadline.
 
 | Recorded timer answer | Decisions | Explanation | Request time |
 | --- | ---: | ---: | ---: |
@@ -9,11 +9,11 @@ All four saved Qwen3 8B answers scored 3/9. The model chose `now <= deadline` wh
 | Encoded, initial | 3/9 | 1/2 | 1,470 ms |
 | Encoded, revision | 3/9 | 1/2 | 1,466 ms |
 
-The initial and revised answers earned the same scores. Four replies from one model give me little evidence about the effect of encoding or feedback.
+The revisions earned the same scores as the initial answers. With four replies from one model, I can’t isolate the effect of feedback or encoding.
 
 ## How the explanations earned one point out of two
 
-I used Codex to review the archived replies against the [worked listing](../examples/01-cooldown/Worked%20paper.md). I added the explanation rubric after the run. One point required identifying the instruction that writes the result and the comparison it uses. The second required explaining how the operand order determines that result.
+I added the explanation rubric after the run and used Codex to review the archived replies against the [worked listing](../examples/01-cooldown/Worked%20paper.md). The first point required identifying the instruction that writes the result and the comparison it uses. The second required explaining how the operand order determines that result.
 
 | Build | What both replies identified | Error in both explanations |
 | --- | --- | --- |
@@ -44,7 +44,7 @@ The [manifest](../Insight-Windows/cases/survive-cooldown/blind/manifest.json) id
 
 Append `--archive PATH` to the timer command for a complete sealed `insight-blind/1` folder with its `events` directory. The evaluator checks both stages of both builds. It requires distinct requests and different model fingerprints, with settings matching apart from the model name. The hashes can expose an inconsistency, but they cannot prove who made the records or whether the runs were independent.
 
-A wrong answer in the required format keeps its score. Timeouts and abstentions receive no score. A malformed answer stays invalid. To inspect one separately, preserve the original and run `python -E -B -m insight.timer_compare --check-reply plain answer.json`. This inspection cannot create a verified run.
+A wrong answer in the required format keeps its score, while timeouts and abstentions receive none. A malformed answer stays invalid. To inspect one separately, preserve the original and run `python -E -B -m insight.timer_compare --check-reply plain answer.json`. This inspection cannot create a verified run.
 
 The [earlier interrupted attempt](../examples/01-cooldown/Worked%20paper.md#blind-comparison-on-the-published-objects) remains outside the four sealed answers. Damage to a sealed record stops verification.
 

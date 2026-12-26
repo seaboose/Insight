@@ -22,7 +22,7 @@ In the encoded routine, equality leaves `C3` in place because the move at `+0x0E
 
 ### Blind comparison on the published objects
 
-All four local Qwen3 8B answers chose `now <= deadline` and scored 3/9. Each passed all three equality cases and failed all six unequal cases.
+All four local Qwen3 8B answers chose `now <= deadline`. Because that rule agrees with the compiled rule only at equality, each answer passed three cases and missed the other six.
 
 | Comparison | Correct decisions | Missed cases |
 | --- | ---: | --- |
@@ -32,4 +32,4 @@ All four local Qwen3 8B answers chose `now <= deadline` and scored 3/9. Each pas
 
 The paired rerun used the same anonymous packet IDs and disassembly under the original settings. Each build received an initial request and one revision. The stateless requests saw only their own packet, with the initial answer and public feedback added for the revision. Rebuilding the objects changed the file fingerprints while preserving the instruction bytes. The sealed report identifies the rebuilt files.
 
-An earlier randomized run stopped after the first request for the plain build. The model abstained but supplied a comparison and citation, so the validator rejected the reply. I retained the event privately. That run ended without a score or retry.
+An earlier randomized run stopped after the first request for the plain build. The model abstained while supplying a comparison and citation, so the validator rejected the reply. I kept the event privately, with no score or retry.
