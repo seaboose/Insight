@@ -1,6 +1,6 @@
 # Insight
 
-Qwen3 8B and my cooldown timer agreed that I could dash at eight seconds. At 7.75 seconds, the model would have let me dash early. That second test showed that Qwen3 had read the comparison backward in both builds.
+I gave my test timer an eight-second deadline. Qwen3 8B and the timer agreed that I could dash at eight seconds, but at 7.75 seconds the model would have let me dash early. That second test showed that Qwen3 had read the comparison backward in both builds.
 
 I use Insight on Windows to see how the compiler translated my C++ into x64 instructions. Selecting an instruction shows its file bytes, so I can pin a note to them and return to the same instruction when I reopen the case.
 
