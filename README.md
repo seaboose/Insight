@@ -12,7 +12,7 @@ I use Insight on Windows to see how the compiler translated my C++ into x64 inst
 
 Each of the four saved answers scored 3/9 because the reversed rule agrees with the compiled timer only at equality. Encoding changed the instructions, but the scores stayed the same. With one model and two builds, I can’t isolate the effect of encoding.
 
-[Check the four answers](examples/01-cooldown/Worked%20paper.md#blind-comparison-on-the-published-objects) · [Replay the decisions and review the explanations](docs/decision-checks.md)
+[Check the four saved answers](docs/decision-checks.md) · [Compare the three rules](examples/01-cooldown/Worked%20paper.md#blind-comparison-on-the-published-objects)
 
 The [batch size exercise](examples/03-batch/batch.cpp) tests a different mistake. A signed comparison admits a batch of one when the minimum is two. I’ve checked only synthetic answers so far and have no model result for that exercise.
 
