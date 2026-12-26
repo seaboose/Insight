@@ -33,7 +33,7 @@ Surge 0.4.13-local.1 reopened all 72 exports with the original evidence intact a
 
 ## Scoring after 15 updates
 
-I scheduled ten trials in each of five conditions, requesting 60 updates per second. Surge was to withhold the point only if a match arrived within 15 updates of intake. I measured elapsed time separately. The [saved baseline](measurements.json) lists scores and frame numbers for each trial under `sessions.baseline`.
+I requested 60 updates per second and scheduled ten trials for each of five conditions. Surge was to withhold the point only if a match arrived within 15 updates of intake. I measured elapsed time separately. The [saved baseline](measurements.json) lists scores and frame numbers for each trial under `sessions.baseline`.
 
 ## Scoring 250 ms after the trial began
 

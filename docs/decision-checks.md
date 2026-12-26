@@ -38,7 +38,9 @@ python -E -B -m unittest discover -s tests -p "test_*compare.py" -v
 
 For each deadline (1, 8 and 64 seconds), I tested the quarter second before and after it as well as the deadline itself. In time order, the expected decisions are false, true and true. The report numbers rows from zero. Each revision received only its own initial answer and the public feedback alongside its packet.
 
-The [manifest](../Insight-Windows/cases/survive-cooldown/blind/manifest.json) identifies the compiled objects and instruction ranges. The [event receipts](../Insight-Windows/cases/survive-cooldown/blind/events) identify the model weights. With Qwen3 8B Q4_K_M already loaded in Ollama 0.40.14, the four requests took 5.157 seconds in total. I have no peak memory measurement for inference. The offline evaluator times its own work separately, excluding Python startup and printing. Where available, its memory figure covers the entire evaluator process.
+With Qwen3 8B Q4_K_M already loaded in Ollama 0.40.14, the four requests took 5.157 seconds in total. I didn’t measure peak memory during inference. The [manifest](../Insight-Windows/cases/survive-cooldown/blind/manifest.json) identifies the compiled objects and instruction ranges, while the [event receipts](../Insight-Windows/cases/survive-cooldown/blind/events) identify the model weights.
+
+The offline evaluator times its own work separately and excludes Python startup and printing. When it reports memory use, the figure covers the entire evaluator process.
 
 ## Check another archive without changing the baseline
 

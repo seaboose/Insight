@@ -6,7 +6,7 @@ You can check a complete byte range in Insight without installing the tool that 
 
 ## Required fields for a version 1 observation
 
-The input is a single UTF-8 JSON object of at most 65,536 bytes. Every key in the table must appear exactly once. Extra keys fail validation, including inside a finding. Numeric fields must contain integers within the listed bounds. The reader rejects booleans and non-finite values.
+Supply one UTF-8 JSON object of at most 65,536 bytes. Include each key in the table exactly once because the reader rejects duplicate and unexpected keys, even inside a finding. For numeric fields, use integers within the listed bounds. Booleans and non-finite values fail validation.
 
 | Field | Version 1 rule |
 | --- | --- |
@@ -23,7 +23,15 @@ A preview returns the validated `observation` and its `observation_sha256` finge
 
 ## Verify the current revision and the finding checksum
 
-The export requires the reviewed observation fingerprint and an explicit new local JSON destination. The schema is `byte-finding` and the version is integer `1`. The other required keys are `observation` (the full object above), `comparison`, `finding`, `limitations` and `record_sha256`. Each free-text field must be trimmed, printable as defined by Python's `str.isprintable()`, and 1 to 256 Unicode characters long.
+To export a finding, supply the fingerprint of the observation you reviewed and choose a new local `.json` file. The export contains these required fields.
+
+| Field | Version 1 rule |
+| --- | --- |
+| `schema`, `version` | The string `byte-finding` and the integer `1`. |
+| `observation` | The complete observation object described above. |
+| `comparison` | `equal` if the two byte strings match, otherwise `different`. |
+| `finding`, `limitations` | Each contains 1 to 256 Unicode characters with no leading or trailing whitespace. Both must pass Python’s `str.isprintable()`. |
+| `record_sha256` | Lowercase SHA-256 in hexadecimal, calculated from the other fields as shown below. |
 
 1. Validate the embedded observation against the reference file. Compare each field with the current observation. A stale revision fails even when the reference bytes match.
 2. Compare the two byte strings and check the declared result.
@@ -46,6 +54,6 @@ Supply `--surge-row` and a one-based record number on every operation to load th
 
 The adapter accepts up to 1,000 records in a 1 MiB capture. It requires a single module and rejects duplicate capture identities. For a complete range it checks the DLL hash, maps the module-relative address to a file offset and verifies the reference bytes there.
 
-The producer is `surge`. The adapter uses the source row’s canonical hash as the ID, so changing the row also changes the ID. The revision stays at 1 because the capture has no revision sequence.
+For producer `surge`, the adapter uses the source row’s canonical hash as the observation ID. Changing the row changes its ID. Because the capture has no revision sequence, the revision stays at `1`.
 
-The command excludes partial ranges. Keep the original capture for any follow-up. Desktop note history and `insight.finding` v2 exports use a separate format. The [historical guide](../examples/02-surge-handoff/Field%20guide.md) identifies the receiver for those exports.
+Keep the original capture for follow-up because the command excludes partial ranges. Desktop note history and `insight.finding` v2 exports use a separate format. See the [historical guide](../examples/02-surge-handoff/Field%20guide.md) for the receiver that reads those exports.

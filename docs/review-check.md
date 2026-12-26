@@ -4,7 +4,7 @@ Both readings of my [fictional counter](../examples/02-offline/README.md) gave m
 
 ## Changing the last digit of the saved reading
 
-The two bytes starting at file offset 8 spell **07**. I wrote two test inputs by hand, changing only the last digit of the reading in a temporary copy. Both inputs used the same reference file and metadata.
+The two bytes starting at file offset 8 spell **07**. I wrote both test inputs by hand and changed only the last digit of the reading in a temporary copy. The reference file and metadata stayed the same.
 
 | Saved reading | Observed bytes in hex | Command exit code | Comparison |
 | --- | --- | --- | --- |
