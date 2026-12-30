@@ -92,7 +92,7 @@ class ScriptWindow(tk.Toplevel):
         self.editor.tag_configure("value",foreground=AMBER)
         self.editor.tag_configure("comment",foreground=MUTED)
         self.editor.bind("<<Modified>>",self.edited)
-        self.editor.bind("<<ScriptLimit>>",lambda _:self.status.configure(text="Script limit: 8192 bytes."))
+        self.editor.bind("<<ScriptLimit>>",lambda _:self.status.configure(text="Scripts can contain up to 8,192 bytes."))
         self.editor.bind("<Control-space>",lambda _:self.complete())
         bar = ttk.Frame(editing,padding=(8,2))
         bar.grid(row=1,column=0,sticky="ew")
@@ -129,7 +129,7 @@ class ScriptWindow(tk.Toplevel):
     def sync_scope(self):
         scope = self.current_scope()
         if not scope:
-            self.scope.configure(text="No selected evidence.")
+            self.scope.configure(text="No evidence selected.")
             return
         digest, key, at = scope
         label = "RVA" if self.app.case.image else "Offset"
@@ -212,7 +212,7 @@ class ScriptWindow(tk.Toplevel):
         if source!=self.editor.get("1.0","end-1c") or self.current_scope()!=snapshot.scope:
             self.invalidate()
             self.sync_scope()
-            self.status.configure(text="Source or selection changed. Review again.")
+            self.status.configure(text="Review the script again because the source or selection changed.")
             return
         self.stop = Event()
         self.future = self.pool.submit(execute,source,snapshot,self.stop)
@@ -244,7 +244,7 @@ class ScriptWindow(tk.Toplevel):
         else:
             self._output(f"{snapshot.label[:100]} · {snapshot.digest}\nRoutine {snapshot.routine[:100]} · "
                          f"0x{snapshot.cursor:X} · script {digest}\n\n"+value)
-            self.status.configure(text="Completed against the reviewed snapshot.")
+            self.status.configure(text="Queries finished on the snapshot you reviewed.")
         finally:
             self.future = None
             self.cancel.state(["disabled"])

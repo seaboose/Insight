@@ -21,11 +21,11 @@ PROFILES = {"Insight": {}, "Ghidra": {"goto": "G"},
             "IDA Pro": {"goto": "G", "xrefs": "X", "rename": "N", "back": "Escape", "forward": "Ctrl+Enter"},
             "Binary Ninja": {"goto": "G", "rename": "N", "retype": "Y"},
             "Vim": {"goto": "/", "open": "", "back": "Ctrl+O", "forward": "Ctrl+I"}}
-_DETAIL = {"Insight": "Original Insight shortcuts.",
-           "Ghidra": "G opens Go To, L labels a symbol, and Alt+Left/Right navigate history.",
-           "IDA Pro": "G, X, N and F5 address, reference, rename and decompile. Esc and Ctrl+Enter navigate history.",
+_DETAIL = {"Insight": "Default Insight shortcuts.",
+           "Ghidra": "G opens Go To. Use Alt+Left and Alt+Right to move through history.",
+           "IDA Pro": "G finds an address, X opens references and N renames. Esc goes back. Ctrl+Enter goes forward.",
            "Binary Ninja": "G goes to an address, N renames and Y changes a type.",
-           "Vim": "Ctrl+O/I move through jump history. / opens Insight search. Open DLL stays in the File menu."}
+           "Vim": "Ctrl+O goes back and Ctrl+I goes forward. Use / to search or File to open a DLL."}
 _MODS = ("Ctrl", "Alt", "Shift")
 _KEY = re.compile(r"[A-Z0-9]|F(?:[1-9]|1[0-2])|Left|Right|Up|Down|Home|End|Enter|Escape|Tab|/")
 _NAMED = {key.lower():key for key in ("Left","Right","Up","Down","Home","End","Enter","Escape","Tab")}
@@ -192,7 +192,7 @@ class WorkbenchControls:
             rows.focus(active)
             rows.see(active)
             selected()
-            description.configure(text=_DETAIL[profile] + (" Other actions retain Insight bindings." if profile != "Insight" else ""))
+            description.configure(text=_DETAIL[profile] + (" Other actions keep their Insight shortcuts." if profile != "Insight" else ""))
             message.configure(text="")
 
         def assign():
@@ -228,7 +228,7 @@ class WorkbenchControls:
         field = ttk.Frame(body)
         field.grid(row=5,column=0,columnspan=2,sticky="ew",pady=(5,0))
         fonts = available_code_fonts(self.root)
-        ttk.Label(field,text="Technical typeface").grid(row=0,column=0,sticky="w")
+        ttk.Label(field,text="Code typeface").grid(row=0,column=0,sticky="w")
         family = ttk.Combobox(field,state="readonly",width=16,values=("Automatic", *fonts))
         dialog.code_family = family
         family.set(values["code_font"])

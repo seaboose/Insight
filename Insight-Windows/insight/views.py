@@ -22,15 +22,15 @@ def label(parent, text="", color=INK, font=UI, **options):
 
 def describe(row):
     if row.flow == "invalid" or row.op == "(undecoded)":
-        return "The decoder could not establish an instruction at these bytes."
+        return "The decoder could not read an instruction at this offset."
     if row.flow == "conditional":
-        return "The processor tests the branch condition. A taken branch uses its encoded destination."
+        return "If the condition holds, execution jumps to the encoded destination."
     if row.flow == "return":
-        return "The return destination is determined by runtime state."
+        return "The return address depends on the stack at runtime."
     if row.flow in {"call", "jump", "indirect"}:
         if row.target is None:
-            return "The destination is determined at runtime. These bytes provide no direct branch address."
-        return "The instruction encodes a direct transfer of control."
+            return "These bytes do not specify a target address. It depends on runtime state."
+        return "The instruction specifies the branch target directly."
     return {
         "cmp": "Compares the operands and updates the arithmetic flags.",
         "test": "Tests the bitwise AND of the operands and updates the flags.",

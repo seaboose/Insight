@@ -1,10 +1,12 @@
-# Supporting records for the Insight and Surge study
+# The revised rule stopped blocking the clean look-alike
 
-I used three earlier checks to decide whether I could trust the score and its timing in Surge. I have included the results here alongside the design of the scoring trials. All measurements come from the December 7, 2026 development experiments.
+The earlier rule blocked every write of a clean file that stored the pattern as ordinary data. The revised rule let all ten writes through and still blocked all ten writes of the known sample. These checks preceded the Surge scoring trials on December 7, 2026.
 
-## Standalone file write
+<a name="standalone-file-write"></a>
 
-Before I used Surge, I gave a separate test app 250 milliseconds to stop a file write. I tried each harmless file 10 times with each rule. The table counts writes the app stopped.
+## Writes stopped within the 250 ms deadline
+
+I ran a separate test app with ten attempts per file for each rule. The table counts blocked writes.
 
 | File | Earlier rule | Revised rule |
 | --- | ---: | ---: |
@@ -12,11 +14,13 @@ Before I used Surge, I gave a separate test app 250 milliseconds to stop a file 
 | Clean comparison | 0/10 | 0/10 |
 | Clean look-alike with the pattern stored as ordinary data | 10/10 | 0/10 |
 
-For the ordinary matched trials with the revised rule, the median response time was 20.4982 ms and the slowest was 21.7248 ms. In a separate trial I delayed the response deliberately. The local alert arrived at 22.8718 ms. The app checked the scheduled action at 250.9559 ms and wrote the file. It made its response decision at 323.4223 ms.
+For ordinary matches the revised rule took a median of 20.4982 ms and a maximum of 21.7248 ms. In a separate trial I deliberately delayed the response. The local alert arrived at 22.8718 ms, but the app wrote the file at its scheduled check (250.9559 ms). It decided how to respond at 323.4223 ms.
 
-## Surge automated checks
+<a name="surge-automated-checks"></a>
 
-Before the scoring drill, 6 automated checks passed in the Surge development editor. The test report recorded 0 failures and 0 passes with warnings.
+## Six Surge editor checks passed before the scoring trials
+
+The test report recorded no warnings.
 
 | Recorded test name | Outcome |
 | --- | --- |
@@ -27,25 +31,35 @@ Before the scoring drill, 6 automated checks passed in the Surge development edi
 | `Survive.Recording.StatusIdentityAndBounds` | Success |
 | `Survive.Study.IsolatedActionFile` | Success |
 
-## Scripted round replay
+<a name="scripted-round-replay"></a>
 
-I exported and reopened 72 scripted rounds using Surge 0.4.13-local.1. The check counted 86,973 records and confirmed that the reopened evidence matched the original. When it encountered the same 72 rounds again it skipped the duplicates. I used this collection to check recording and replay before the scoring experiment. The two measured file-arrival rounds are a separate dataset.
+## Reopening 72 scripted rounds preserved 86,973 records
 
-## Scheduled point design
+Surge 0.4.13-local.1 reopened all 72 exports with the original evidence intact and skipped every duplicate on a second pass. The two rounds where I measured file arrivals used separate recordings.
 
-I planned ten trials per case for five conditions. Surge made one point due 15 game updates after controlled intake, with 60 updates per second requested. Only a timely match should withhold the point. Surge should award it for either clean comparison, a deliberately late match or an invalid scan. I measured elapsed time separately from the frame deadline. The [trial measurements](measurements.json) contain the scores and frame numbers for every trial under `sessions.baseline`.
+<a name="scheduled-point-design"></a>
 
-## File arrival design
+## Scoring after 15 updates
 
-I planned two headless Spillway Easy rounds from seed 1337, with five trials per condition in each round. I scheduled one point 250 ms from the start of each trial. A worker published each completed file by renaming it. Surge checked for its arrival once per update, then sent the scan to a background worker. In the busy round I scheduled an extra 24 ms of game-thread work per active update. I recorded both ends of the rename so the wait from publication to discovery could be reported as an interval. [Results for both rounds](README.md#what-i-observed-in-the-two-rounds)
+I requested 60 updates per second and scheduled ten trials for each of five conditions. Surge was to withhold the point only if a match arrived within 15 updates of intake. I measured elapsed time separately. The [saved baseline](measurements.json) lists scores and frame numbers for each trial under `sessions.baseline`.
 
-## Rechecking the scores
+<a name="file-arrival-design"></a>
 
-From the folder containing the [recorded measurements](measurements.json) and the [checker](check.py), run `python check.py` with Python 3.8 or newer. This recalculates the baseline and two-round results from the saved data. Running the game itself requires the development projects and Windows build tools. The [Surge study guide](https://github.com/seaboose/Surge/blob/main/docs/insight-score-study.md) describes the game-side experiment.
+## Scoring 250 ms after the trial began
 
-## Source fingerprints
+I planned two headless Spillway Easy rounds from seed 1337 with five trials per condition in each round. A worker published the completed file by renaming it. Surge checked for arrivals once per update and sent the scan to a background worker.
 
-Each SHA-256 value identifies the exact local source used for this summary. A reader who holds the same original can compare its fingerprint.
+The busy round added 24 ms of game-thread work to each active update. Recording both ends of the rename let me put [bounds on the delay before Surge saw the file](README.md#what-i-observed-in-the-two-rounds).
+
+<a name="rechecking-the-scores"></a>
+
+## Recalculate scores from the saved data
+
+From the folder containing the [measurements](measurements.json) and [checker](check.py), run `python check.py` with Python 3.8 or newer. Running the game itself requires the development projects and Windows build tools. The [Surge study guide](https://github.com/seaboose/Surge/blob/main/docs/insight-score-study.md) describes the game-side experiment.
+
+## SHA-256 fingerprints of the original records
+
+Readers with the same local sources can compare their fingerprints against these values.
 
 | Source | SHA-256 |
 | --- | --- |

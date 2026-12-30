@@ -178,17 +178,17 @@ class Notes(tk.Frame):
         if dirty:
             hint = "Save changes as a revision before review or export."
         elif self.prediction and not latest:
-            hint = "Saved prediction. Select a later revision to review."
+            hint = "This is the original prediction. Select a later revision to review."
         elif self.prediction:
-            hint = "Save a new revision with your interpretation to enable review."
+            hint = "Save your interpretation as a new revision before review."
         elif not self.history:
-            hint = "Write and save a note to enable review."
+            hint = "Save a note before reviewing it."
         elif approved:
-            hint = "Export this approved revision. Save later evidence separately."
+            hint = "Export the approved revision. Start a new note for later evidence."
         elif not latest:
-            hint = "Earlier draft. Select the latest revision for approval."
+            hint = "Only the latest draft can be approved."
         else:
-            hint = "Review the saved evidence. Approval enables export."
+            hint = "Check the cited evidence. Approval lets you export this revision."
         self.guidance.configure(text=hint)
         for b, enabled in [(self.commit, latest and dirty), (self.review_button, reviewable),
                            (self.approval, reviewable and latest and not approved),

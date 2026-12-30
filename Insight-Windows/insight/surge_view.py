@@ -104,7 +104,7 @@ class SurgeView(tk.Toplevel):
 
     def _work(self,title,task,done):
         self.app.busy(title,task,done,failed=lambda error:self.status.configure(text=error),
-                      cancelled=lambda:self.status.configure(text="Cancelled. Current investigation retained."))
+                      cancelled=lambda:self.status.configure(text="Cancelled. Your current case is still open."))
         self.work = self.app.pending
 
     def verify(self,path):
@@ -132,7 +132,7 @@ class SurgeView(tk.Toplevel):
             self.file.configure(text=f"Selected DLL · RVA 0x{row['rva']:X} · {len(raw)} bytes\n{raw.hex(' ').upper()}")
             memory = bytes.fromhex(row["observed_hex"])
             self.status.configure(text=(f"{sum(x!=y for x,y in zip(raw,memory))} differing captured bytes."
-                                       if memory else "No captured bytes corroborate this range."))
+                                       if memory else "The capture contains no memory bytes for this range."))
             self.open_case.state(["!disabled"])
         self._work("Checking DLL fingerprint and reference range…",inspect,ready)
 
@@ -145,8 +145,8 @@ class SurgeView(tk.Toplevel):
                 return
             self.attach.state(["!disabled"])
             self.status.configure(text=("Save a draft pinned inside this range, then choose Cite in saved draft."
-                                   if anchor else "No verified instruction starts at the range origin. "
-                                   "The file and capture bytes remain available here."))
+                                   if anchor else "No verified instruction starts at the first byte. "
+                                   "You can still compare the file and memory bytes here."))
         if self.app.case and self.app.case.digest == case.digest:
             opened(self.app.case)
             if anchor:
