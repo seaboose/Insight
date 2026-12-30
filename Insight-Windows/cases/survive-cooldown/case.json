@@ -1,0 +1,25 @@
+{
+  "version": 1,
+  "id": "survive-dash-cooldown",
+  "reference": "finite-dash-ready/1",
+  "deadline_quarters": [
+    4,
+    32,
+    256
+  ],
+  "delta_quarters": 1,
+  "builds": {
+    "plain": {
+      "object_sha256": "4e698047e100cc4ec08ffeec52507a5b56a6f5378f1938bb6da2df0ecec7cad4",
+      "file_offset": 839,
+      "length": 8,
+      "range_sha256": "818f8ae022d5ad760848ba094fd5705a40fe6900f64eca0d61bdf1e5d3e7aaa5"
+    },
+    "encoded": {
+      "object_sha256": "7771e96762bb2d47a8dbb91a7c1ef0e6a50da670716d50a1d7ea667d8d07a6b0",
+      "file_offset": 879,
+      "length": 32,
+      "range_sha256": "71046c3cf0a9c5696c73fa681fa20f84b0582268996e9fdbb77e665520133764"
+    }
+  }
+}
