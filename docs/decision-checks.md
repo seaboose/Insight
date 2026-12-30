@@ -13,7 +13,7 @@ The revisions earned the same scores as the initial answers. With four replies f
 
 ## How the explanations earned one point out of two
 
-I added the explanation rubric after the run and used Codex to review the archived replies against the [worked listing](../examples/01-cooldown/Worked%20paper.md). The first point required identifying the instruction that writes the result and the comparison it uses. The second required explaining how the operand order determines that result.
+After the run, I wrote a two-point rubric and scored the saved replies against the [worked listing](../examples/01-cooldown/Worked%20paper.md). The first point required identifying the instruction that writes the result and the comparison it uses. The second required explaining how the operand order determines that result.
 
 | Build | What both replies identified | Error in both explanations |
 | --- | --- | --- |
@@ -61,7 +61,7 @@ The [batch size check](../examples/03-batch/batch.cpp) accepts counts from 2 thr
 
 The synthetic controls disagree on 0, 1 and 4,294,967,295. The explanation score assigns one point to the adjustment and one to the comparison condition. Those two fields tell me nothing about the rest of an explanation.
 
-I used Codex to compile the source with Microsoft’s x64 C++ tools 14.44.35207 and check the four instructions. To repeat the check, open an x64 Developer PowerShell at the repository root.
+I used Microsoft’s x64 C++ tools 14.44.35207. To repeat the check, open Developer PowerShell for x64 at the repository root.
 
 ```powershell
 $obj = Join-Path $env:TEMP ("batch-" + [guid]::NewGuid().ToString() + ".obj")
@@ -74,4 +74,6 @@ python -E -B -m insight.batch_compare --controls
 
 Give the reader just the packet. Save their replies separately and run `python -E -B -m insight.batch_compare --initial first.json --revision second.json`. The report hashes each file, including malformed replies, and leaves both untouched. A valid revision cannot erase an invalid first attempt.
 
-Codex helped implement and run these checks. I still have no model response for the batch exercise or independently collected second timer run.
+I still need a model reply for the batch exercise and a second, independently collected timer run.
+
+Codex helped me review the replies and implement the tests. I used it to run them, compile the batch example and check all four instructions.
